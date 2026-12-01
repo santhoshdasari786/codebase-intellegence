@@ -369,7 +369,7 @@ Starting one needs a constitution amendment, then a task with a checkbox.
 - [ ] T180 [OWNER] Write brief items b to h in `README.md` in your own words, including productionisation (item c)
 - [X] T181 Update summary, status, limits, skipped work and notes in `README.md` (item i is the owner's check)
 - [X] T182 [P] Capture screenshots of each screen into `docs/assets/screenshots/` and link them from `README.md`
-- [ ] T183 [OWNER] Record a short demo video if time permits and link it from `README.md`
+- [X] T183 [OWNER] Record a short demo video if time permits and link it from `README.md`
 
 ### Validation
 

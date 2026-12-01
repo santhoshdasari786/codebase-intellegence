@@ -5,7 +5,7 @@ A full-stack conversational AI assistant, built for the brief in
 
 ## Contents
 
-[Summary](#summary) · [How it works](#how-it-works) · [Setup](#setup) ·
+[Summary](#summary) · [Demo video](codebase-intelligence-demo.mp4) · [How it works](#how-it-works) · [Setup](#setup) ·
 [Using the app](#using-the-app) · [Folder structure](#folder-structure) ·
 [Settings](#settings) · [Troubleshooting](#troubleshooting) · [Status](#status) ·
 [Ways of working](#ways-of-working) · [Limits](#limits-and-deferred-work) ·
@@ -260,7 +260,7 @@ and [observability](docs/operations/observability.md).
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); phases 8 and 9 are done apart from my tasks: T163 (judging answers), T180 (my write-up), T183 (video) and T185 (final review) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); phases 8 and 9 are done apart from my tasks: T163 (judging answers), T180 (my write-up) and T185 (final review) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
 | Build and verify | Phases 1 to 7 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
@@ -407,7 +407,7 @@ column is background drafted with AI help. The questions are prompts, not answer
 | --- | --- | --- | --- | --- |
 | a | Quick setup | See [Setup](#setup) | [Running](docs/operations/running.md) | Does it work on a clean machine? |
 | b | Architecture overview | Owner to write | [High-level design](docs/architecture/overview.md), [stages](docs/architecture/stages.md) | How would I explain it in one minute? |
-| c | Productionising, scaling, cloud | Owner to write | [Facts and open questions](docs/operations/productionisation.md), [plan risks](specs/001-codebase-intelligence-assistant/plan.md) | What breaks first with many users? |
+| c | Productionising, scaling, cloud | Owner to write | [Current architecture and scaling proposal](docs/operations/productionisation.md), [plan risks](specs/001-codebase-intelligence-assistant/plan.md) | What breaks first with many users? |
 | d | RAG/LLM approach | Owner to write | [Retrieval and answers](docs/architecture/retrieval-and-answers.md), [records](docs/decisions/index.md) | Why these models, and what did I give up? |
 | e | Key technical decisions | Owner to write | [Records](docs/decisions/index.md) | Which choices would I defend, and which am I unsure of? |
 | f | Standards followed and skipped | Owner to write | [Constitution](.specify/memory/constitution.md) | What did I skip on purpose? |
@@ -421,12 +421,12 @@ column is background drafted with AI help. The questions are prompts, not answer
 | Code in a repository | Committed locally, not pushed |
 | a Setup | Written; builds from a clean copy; one machine only |
 | b Architecture | Material in the docs; my own write-up not done |
-| c Productionising | Facts and questions written; my own answer not done |
+| c Productionising | Current architecture and a staged scaling proposal written; I have not yet put it in my own words |
 | d RAG and LLM approach | Written in [retrieval and answers](docs/architecture/retrieval-and-answers.md) and the decision records, with measured results; my own summary not done |
 | e, f, g, h | My own write-up not done |
 | i Own thoughts | Waits on b, c, e, f, g and h |
 | Screenshots | Done |
-| Video | Not recorded |
+| Video | [Recorded](codebase-intelligence-demo.mp4) (26 MB, in the repository) |
 | Open work | Judging answers (T163); success criteria SC-001 and SC-007 not measured; first text over target |
 
 ## Screenshots
@@ -442,7 +442,8 @@ answers are real answers from Claude.
 | ![Files](docs/assets/screenshots/files.png) Files and symbols | ![Endpoints](docs/assets/screenshots/endpoints.png) Endpoints |
 | ![Dependencies](docs/assets/screenshots/dependencies.png) Dependencies | |
 
-A demo video is not recorded yet (it is my task, T183).
+Demo video: [codebase-intelligence-demo.mp4](codebase-intelligence-demo.mp4) (26 MB). The shots
+it follows are in the [demo script](docs/quality/demo-script.md).
 
 ## Notes
 
@@ -665,6 +666,13 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-02: I recorded the demo video and asked for it to be committed and linked here.
+  The agent drove the app through the scenes in the demo script while I recorded.
+- 2026-12-02: I asked for the productionising page to describe the current architecture and
+  propose what scaling would need and how to approach it, instead of listing questions for
+  me. It now has the architecture as built, what breaks first, a four-step proposal, a
+  cloud mapping for AWS, GCP, Azure and Cloudflare, and an order of work. It is a proposal,
+  not built or tested.
 - 2026-12-02: Rewrote the top of this README: a plain explanation of how it works and the
   terms used, step-by-step setup, using the app, a folder map, settings and troubleshooting.
   Facts were checked against the code and the compose files; the steps were not run from a
