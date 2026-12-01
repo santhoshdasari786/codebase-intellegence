@@ -256,7 +256,7 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 ### Implementation
 
 - [ ] T123 [US2] Define `AnswerModel`, its Pydantic events and provider selection in `backend/src/app/providers/llm.py` (FR-052)
-- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling in decision 0009, pinning `claude-lite-llm==0.3.3` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
+- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling in decision 0009, pinning `claude-lite-llm==0.3.4` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
 - [ ] T125 [US2] Implement the streaming marker parser in `backend/src/app/answering/markers.py` (FR-030, FR-031)
 - [ ] T126 [P] [US2] Implement the API adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/claude_api.py` (FR-052)
 - [ ] T127 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)

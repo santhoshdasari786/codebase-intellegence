@@ -6,7 +6,7 @@
 
 **Status**: Approved by the owner on 2026-12-01, including the answering service decisions.
 Wrapper 0.3.2, released the same day, restored live text and Stop (FR-031, FR-034,
-SC-003) to their earlier wording. The version is now 0.3.3.
+SC-003) to their earlier wording. The version is now 0.3.4.
 
 **Input**: User description: "Create the complete product specification for the Codebase
 Intelligence Assistant, a full-stack conversational assistant that ingests GitHub
@@ -109,7 +109,7 @@ The owner answered grouped questions about the open checklist items.
 
 ### Answering service decisions 2026-12-01
 
-- Answers use the owner's Claude subscription through the `claude-lite-llm` wrapper, version 0.3.3, by default; an Anthropic API key can be chosen by configuration (FR-052).
+- Answers use the owner's Claude subscription through the `claude-lite-llm` wrapper, version 0.3.4, by default; an Anthropic API key can be chosen by configuration (FR-052).
 - Wrapper 0.3.2 and later can send text while writing and can end a call, so both choices show live text and support Stop (FR-031, FR-034, SC-003).
 - With the subscription, the model marks its sources in the text and the application checks each marker (FR-030, FR-031).
 

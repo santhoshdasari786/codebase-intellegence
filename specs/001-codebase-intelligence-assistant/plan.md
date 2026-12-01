@@ -20,7 +20,7 @@ selectable. The default is the owner's subscription; an API key can be chosen in
 3.12 is one fixed version, comes with uv-managed Python that can load the vector search
 extension (tested), and meets the 3.11+ rule.
 
-**Primary Dependencies**: FastAPI, Pydantic v2, pydantic-settings, claude-lite-llm 0.3.3, anthropic, voyageai,
+**Primary Dependencies**: FastAPI, Pydantic v2, pydantic-settings, claude-lite-llm 0.3.4, anthropic, voyageai,
 tree-sitter and grammars, sqlite-vec, httpx, structlog, pathspec, packaging,
 python-multipart; React 19, Vite 8, Tailwind CSS 4, react-router, TanStack Query and
 Virtual, react-markdown, shiki, openapi-typescript. Versions are locked at scaffold time.

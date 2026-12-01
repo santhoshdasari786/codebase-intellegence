@@ -170,6 +170,8 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: claude-lite-llm 0.3.4 became available. It covers the last two points
+  the app had to handle itself, and the documents now use it.
 - 2026-12-01: claude-lite-llm 0.3.3 became available and I asked for it to be applied
   and committed. The app no longer needs to override parts of the wrapper.
 - 2026-12-01: I approved the answering service changes and released

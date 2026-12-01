@@ -41,7 +41,7 @@ Recorded as [decision 0008](../../docs/decisions/0008-supporting-choices.md).
 | Voyage price and limits | `voyage-code-4` $0.12 and `rerank-3` $0.05 per million tokens, 200M free each; 2,000 requests a minute at the base tier |
 
 Package versions seen on PyPI and npm: FastAPI 0.165.0, Pydantic 2.14.4,
-pydantic-settings 2.16.3, anthropic 2.14.0, claude-lite-llm 0.3.3, voyageai 0.6.0, sqlite-vec 0.1.9,
+pydantic-settings 2.16.3, anthropic 2.14.0, claude-lite-llm 0.3.4, voyageai 0.6.0, sqlite-vec 0.1.9,
 tree-sitter 0.27.0, React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, Vitest 5.1.2.
 
 ## Not verified

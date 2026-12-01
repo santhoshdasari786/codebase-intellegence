@@ -1,7 +1,7 @@
 # 0009: Claude access through the subscription
 
 **Status**: Accepted by the owner on 2026-12-01, then updated the same day when wrapper
-0.3.2 and 0.3.3 were released. **Date**: 2026-12-01
+0.3.2 to 0.3.4 were released. **Date**: 2026-12-01
 
 Changes part of [0001](0001-llm-provider-and-model.md). The model stays `claude-opus-5-5`.
 
@@ -10,7 +10,7 @@ Changes part of [0001](0001-llm-provider-and-model.md). The model stays `claude-
 The owner wants answers to use their Claude subscription instead of an API key, through
 their own wrapper, [claude-lite-llm](https://pypi.org/project/claude-lite-llm/). It runs
 the Claude Code CLI once per call. Version 0.3.1 returned only finished text; the owner
-chose to use it as it was, then released 0.3.2 and 0.3.3.
+chose to use it as it was, then released 0.3.2, 0.3.3 and 0.3.4.
 
 ## Decision drivers
 
@@ -23,7 +23,7 @@ chose to use it as it was, then released 0.3.2 and 0.3.3.
 
 | Question | Options | Chosen |
 | --- | --- | --- |
-| How to call the subscription | Improve the wrapper first; use 0.3.1 as it was; own command line adapter | The wrapper, now 0.3.3 |
+| How to call the subscription | Improve the wrapper first; use 0.3.1 as it was; own command line adapter | The wrapper, now 0.3.4 |
 | How to cite | Markers in the text checked by code; structured JSON answer | Markers |
 | API key route | Subscription only; both, chosen by setting | Both |
 
@@ -33,7 +33,7 @@ chose to use it as it was, then released 0.3.2 and 0.3.3.
 
 | | `subscription` (default) | `api` |
 | --- | --- | --- |
-| Client | `claude-lite-llm==0.3.3`, which runs the Claude Code CLI | `anthropic` SDK, as in 0001 |
+| Client | `claude-lite-llm==0.3.4`, which runs the Claude Code CLI | `anthropic` SDK, as in 0001 |
 | Credential | `CLAUDE_CODE_OAUTH_TOKEN`, or the machine's `claude` login | `ANTHROPIC_API_KEY` |
 | Text | Streams | Streams |
 | Citations | `[S2 L10-24]` markers, read by our parser | Native citations |
@@ -43,26 +43,21 @@ Both produce the same citation values (source, first line, last line) for one ch
 
 ## What the wrapper provides
 
-Read in the 0.3.3 source: the prompt goes through stdin, so large prompts work; text
+Read in the 0.3.4 source: the prompt goes through stdin, so large prompts work; text
 streams; closing or cancelling the stream ends the process; user, project and local
 settings, other MCP servers and slash commands are excluded by default; a JSON schema can
 be requested; effort can be set; the stop reason is passed on; `CLAUDE_CODE_OAUTH_TOKEN`
-is read; `ANTHROPIC_API_KEY` is left out of the call by default; and the words
-"unauthorized" or "session limit" count as errors only when the call has failed.
+is read; `ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN` are left out of the call by
+default; the words "unauthorized" or "session limit" count as errors only when the call
+has failed; and a stream that ends without a final result raises an error.
 
 ## What the app adds
 
 The package is used as published, through its public interface, with the version pinned
-exactly. Version 0.3.2 needed a subclass that overrode private methods; 0.3.3 removes
-that need.
-
-| Behaviour in 0.3.3 | Handling in the app |
-| --- | --- |
-| `ANTHROPIC_AUTH_TOKEN` is still passed to the call | In subscription mode, remove it from the app's environment after the client is created, which is when the wrapper loads `.env` |
-| A stream can end with no final result and no error | Treat the answer as interrupted |
-
-Calls run in an empty folder with no tools. The TypeScript wrapper is not used: the
-browser never calls the model.
+exactly. The app keeps the default that leaves both API key variables out, runs calls in
+an empty folder with no tools, and maps the wrapper's errors to its own, including an
+interrupted answer. Earlier versions needed extra handling in the app; 0.3.4 does not.
+The TypeScript wrapper is not used: the browser never calls the model.
 
 ## Privacy and terms
 
@@ -95,7 +90,5 @@ stop reasons appear for refusals and output limits.
 
 ## Reconsideration criteria
 
-- The wrapper also leaves out `ANTHROPIC_AUTH_TOKEN`, or reports a stream with no final
-  result as an error: remove that handling.
 - Latency or marker compliance misses the targets: make `api` the default.
 - The application is offered to other people: use `api` only.

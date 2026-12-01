@@ -38,7 +38,7 @@ deferred work in the README instead of silently ignoring or building them.
 npm is the default package manager; the owner may change it.
 
 Accepted in ADRs: Claude Opus 5.5 through the subscription with
-`claude-lite-llm==0.3.3` (API key optional, ADR 0009), `voyage-code-4` and
+`claude-lite-llm==0.3.4` (API key optional, ADR 0009), `voyage-code-4` and
 `rerank-3`, SQLite with sqlite-vec and FTS5, no orchestration framework,
 tree-sitter, an in-process job worker. Pin TypeScript to 5.9.
 
