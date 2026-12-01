@@ -1,0 +1,35 @@
+# Security
+
+## Threats and controls
+
+| Threat | Control |
+| --- | --- |
+| Malicious archive | [Safe extraction](../architecture/ingestion.md#safe-extraction) |
+| Server made to fetch other addresses | Only fixed GitHub hosts; redirects checked |
+| Running repository code | Never executed, built or installed |
+| Secrets leaving the machine | Secret files excluded, values redacted before storage |
+| Prompt injection | [Answer controls](../architecture/retrieval-and-answers.md#prompt-injection) |
+| Script or data leak in the browser | No raw HTML, no images or auto-loaded links, content security policy |
+| Another website calling the local API | Host and origin checks, no cross-origin access |
+| Network exposure | Port published on `127.0.0.1` only; add authentication before exposing |
+| Secrets in logs or errors | Redacting log processor; no internal detail in responses |
+| Vulnerable dependencies | Lock files, `pip-audit`, `npm audit` |
+| Resource exhaustion | Size, count, ratio, length and time limits |
+| Reaching another repository's data | Every request checked against its repository, including direct identifiers |
+
+## External data flow
+
+| Service | Receives |
+| --- | --- |
+| GitHub | Repository name and ref |
+| Voyage | Redacted code pieces and questions |
+| Anthropic | Redacted evidence, conversation text and questions |
+
+## Known gaps
+
+- No authentication (single local user).
+- The database is not encrypted by the application; use disk encryption. The owner
+  accepted this exception on 2026-12-01.
+- Pattern based redaction misses unusual secrets.
+- Prompt injection cannot be fully prevented.
+- Data already sent to outside services cannot be recalled by deleting a repository.

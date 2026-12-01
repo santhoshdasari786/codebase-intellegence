@@ -1,0 +1,14 @@
+# Spec Kit hooks. After a build or gap-check step, bring docs and notes up to date.
+hooks:
+  after_implement:
+    - extension: docs
+      command: speckit.docs.update
+      description: Update README summary, status and notes, and the docs, for completed work
+      optional: false
+      enabled: true
+  after_converge:
+    - extension: docs
+      command: speckit.docs.update
+      description: Update README summary, status and notes, and the docs, for completed work
+      optional: false
+      enabled: true

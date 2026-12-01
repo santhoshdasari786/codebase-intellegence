@@ -1,0 +1,294 @@
+# NewPage Solutions Interview Assignment
+
+A full-stack conversational AI assistant, built for the brief in
+[assignment.md](assignment.md).
+
+## Summary
+
+A Codebase Intelligence Assistant (option 2 of the brief). You add a public GitHub
+repository or a ZIP file, ask questions about the code, and get answers that cite
+files and lines. When the code does not support an answer, it says so. Python,
+TypeScript and JavaScript are parsed in depth. It runs locally for one user.
+
+So far there are documents only. No application code has been written.
+
+## Status
+
+| Step | State |
+| --- | --- |
+| Instructions and ways of working | Done |
+| [Constitution](.specify/memory/constitution.md) 2.0.1 | Approved by me on 2026-12-01, then a wording amendment I asked for |
+| [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
+| [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
+| [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Generated, not started |
+| Analyze | Run twice, findings addressed; approved by me on 2026-12-01 |
+| Build and verify | Not started |
+
+## Setup
+
+The application does not exist yet. Only the docs can be run, with
+[uv](https://docs.astral.sh/uv/) installed:
+
+```bash
+uvx --with mkdocs-material mkdocs serve           # http://127.0.0.1:8000
+uvx --with mkdocs-material mkdocs build --strict
+```
+
+The target setup (Python through uv, Node, Docker, and API keys for Anthropic and
+Voyage) is described in [running locally](docs/operations/running.md). The choices
+behind them are in the [decision records](docs/decisions/index.md).
+
+## Ways of working
+
+[AGENTS.md](AGENTS.md) has the detailed rules that coding agents follow. This is
+the short version. Notes for each item are at the [end of this file](#notes).
+
+### 1. Instructions before code
+
+One instruction file for every agent. `AGENTS.md` is the source. `CLAUDE.md`
+imports it and `.github/copilot-instructions.md` points to it, so Claude Code,
+Copilot, Codex and Antigravity work from the same rules.
+
+### 2. Spec-driven SDLC
+
+I use GitHub Spec Kit and initialise it myself:
+constitution, specify, clarify, plan, checklist, tasks, analyze, implement,
+converge, then verification. I approve the key steps before work moves on. The
+[constitution](.specify/memory/constitution.md) holds the engineering principles.
+Significant technical choices get a [decision record](docs/decisions/index.md).
+After `implement` and `converge`, a
+[Spec Kit hook](.specify/extensions.yml) updates the summary, status, notes and
+docs, and asks me for my thinking on the work.
+
+### 3. Backend
+
+Python 3.11+ and FastAPI, with Pydantic v2 and pydantic-settings. uv for packages,
+Ruff for lint and format, Pyright for type checking.
+
+### 4. Frontend
+
+React with TypeScript, styled with Tailwind and built with Vite. ESLint and
+Prettier for lint and format.
+
+### 5. Testing
+
+Unit tests with pytest, Vitest and React Testing Library, with lint and type checks
+as part of "done". Integration and end-to-end tests are
+[designed](docs/quality/testing.md) but deferred. Answer quality has its own
+[evaluation](docs/quality/evaluation.md).
+
+### 6. Documentation
+
+Technical docs live in [docs/](docs/index.md) and are built with MkDocs and the
+Material theme. This README holds the summary, setup, ways of working and notes.
+
+### 7. Notes
+
+Every way of working has a running notes section, written the way a person would
+write it.
+
+## How this started
+
+The first request I gave the agent, using Claude Code's `/init` command, as
+typed. The assignment text that followed it is in [assignment.md](assignment.md).
+
+```text
+/init i want to create the isntructions file to follow following instructions file
+
+I want to embed all my ways of working and details including this "/init" into Readme, with sections tracking notes at the end of all my ways of working and always the notes ection humanize.
+
+i want to use python, reactjs using typescript and for python also use pyright with pydantic
+
+for python fastapi
+for reactjs typescript with tailwind
+unit testcases
+ALL standard SDLC process with speckit tool
+
+put all tech docs inside docs/ folder
+use mkdocs for techdocs
+
+i will initialze speckit, for you you update instructions to follow
+
+i will give all requirements once we have this instructions file which will be used by agents like github copilot, claude, openai,codex, anitygravity
+
+Assigment:- create this content in assignment.md
+```
+
+## Limits and deferred work
+
+From the specification and the plan.
+
+- Later stage: cancelling an indexing run without deleting the repository.
+- No sign-in. One local user. Do not expose it to a network.
+- Public GitHub repositories and ZIP files only.
+- Deep parsing for Python, TypeScript and JavaScript. Endpoints for FastAPI, Flask
+  and Express.
+- Re-indexing rebuilds the whole repository.
+- No code changes, IDE integration or microservices.
+- Integration and end-to-end tests are deferred.
+- Stored code is not encrypted by the app and relies on the computer's disk
+  encryption. I accepted this on 2026-12-01.
+- Secret removal uses pattern rules and will miss unusual secrets.
+- Desktop first. Phones can read the app but some controls may need a wider screen.
+- Deleting a repository cannot recall data already sent to outside services.
+- A missed quality target is reported here and does not block delivery.
+
+The full list is under "MVP Boundaries" in the
+[specification](specs/001-codebase-intelligence-assistant/spec.md).
+
+## Submission write-up
+
+The brief asks for my own thinking here, so these are for me to write. The material
+column is background drafted with AI help. The questions are prompts, not answers.
+
+| Item | Topic | My answer | Material | Question to answer |
+| --- | --- | --- | --- | --- |
+| a | Quick setup | See [Setup](#setup) | [Running](docs/operations/running.md) | Does it work on a clean machine? |
+| b | Architecture overview | Owner to write | [High-level design](docs/architecture/overview.md), [stages](docs/architecture/stages.md) | How would I explain it in one minute? |
+| c | Productionising, scaling, cloud | Owner to write | [Plan risks](specs/001-codebase-intelligence-assistant/plan.md) | What breaks first with many users? |
+| d | RAG/LLM approach | Owner to write | [Retrieval and answers](docs/architecture/retrieval-and-answers.md), [records](docs/decisions/index.md) | Why these models, and what did I give up? |
+| e | Key technical decisions | Owner to write | [Records](docs/decisions/index.md) | Which choices would I defend, and which am I unsure of? |
+| f | Standards followed and skipped | Owner to write | [Constitution](.specify/memory/constitution.md) | What did I skip on purpose? |
+| g | How I used AI tools | Owner to write | [Notes](#notes), [how this started](#how-this-started) | What do I always check? What do I never delegate? |
+| h | With more time | Owner to write | [Limits](#limits-and-deferred-work) | What would I do first? |
+
+Screenshots (and a video if there is time) will be added once the app runs.
+
+## Notes
+
+Newest entry first under each heading.
+
+### Instructions before code
+
+- 2026-11-30: I ran `/init` again because the setup seemed to be missing. The
+  agent checked and found the instruction files in this project folder.
+- 2026-11-29: I asked for the instructions first and will give requirements after.
+  The agent set up `AGENTS.md` as the shared file so the rules are not copied
+  four times.
+
+### Spec-driven SDLC
+
+- 2026-12-01: I approved the analysis and asked for the first commit of the
+  planning documents.
+- 2026-12-01: I ran `analyze` again and answered its findings as questions. I
+  approved the current specification, took the recommended fixes, and chose to
+  show cost estimates using the list prices by default.
+- 2026-12-01: I answered the open checklist items as grouped questions. I took
+  the recommended rules on all of them except screens, where I chose desktop
+  first: phones only need to be readable.
+- 2026-12-01: I asked the agent to tick the checklist items that are clearly
+  satisfied. 34 are ticked and 41 are still open.
+- 2026-12-01: I ran `analyze`, then asked for its findings as questions I could
+  answer in chat instead of reading a table.
+- 2026-12-01: I approved the specification and constitution 2.0.0, and asked for
+  a wording amendment, 2.0.1. I chose to page conversation messages, test all
+  four untested parts, build shutdown handling in Phase 3, keep one notes page
+  per story, merge the repository screens without a separate dashboard, add a
+  Docker development setup and apply the smaller fixes. I asked to add simple
+  suggested questions, where the agent had recommended removing them.
+- 2026-12-01: For the "not enough evidence" cut-off, in my words: "you can
+  evaluate by doing some runs and add it fair". It will be set from trial runs
+  once search is built.
+- 2026-12-01: I approved the plan and all seven decision records, and ran
+  `tasks` with nine phases of my own, from foundation to delivery. In my words:
+  "Do not invent additional technology requirements."
+- 2026-12-01: I said I had reviewed the requirements checklist and to go ahead
+  with the fixes. I accepted relying on disk encryption for stored code and kept
+  Playwright for the deferred end-to-end tests, both as the agent recommended.
+  The agent applied the four fixes and moved design rules into the spec.
+- 2026-12-01: I ran `checklist` for requirements quality across onboarding to
+  documentation. In my words: "Do not treat checklist completion as
+  implementation completion." The agent wrote the items and noted likely
+  conflicts. I have not reviewed it yet.
+- 2026-12-01: I ran `clarify` again for the diagrams. In my words: "validate and
+  see if it makes sense for the plan, if not create updated diagram and it should
+  evolve over the time in different stages", with an HLD in the plan and an LLD
+  for each part.
+- 2026-12-01: I answered five questions. Cancelling a run is for a later stage,
+  not the first release as the agent recommended. I took the recommendation on
+  the other four: a "How this was found" view, renaming chats, simple tips when
+  there is not enough evidence, and saving and showing estimated cost.
+- 2026-11-30: I asked for hooks so documentation is updated when functionality is
+  completed, and chose Spec Kit hooks. They run after `implement` and
+  `converge`. They have not fired yet because nothing is built.
+- 2026-11-30: Before any code, I asked for the documentation to be brought up to
+  date, with my thinking in these notes and a short summary at the top.
+- 2026-11-30: For `plan` I asked for each technology to be compared on quality,
+  complexity, cost, performance and privacy. In my words: "Do not select
+  technologies solely because they are popular." I also asked for no second
+  backend framework, no unnecessary microservices, and something that runs
+  locally.
+- 2026-11-30: I ran `plan`. The agent proposed an architecture and seven
+  decision records in `docs/`. I have not approved them yet.
+- 2026-11-30: For `clarify` I asked for at most five questions a round, nothing I
+  had already specified, and no model or database choices yet. I took the agent's
+  recommended option on all five.
+- 2026-11-30: I ran `clarify` and answered five questions. Code may go to an
+  external AI service after secrets are removed. Answers stream first and are
+  checked after. Unsupported claims get flagged. Endpoints are for FastAPI,
+  Flask and Express. Re-indexing rebuilds everything.
+- 2026-11-30: For the scope I wrote: "Prioritize a working MVP." No unnecessary
+  enterprise infrastructure, microservices, IDE integrations or automatic code
+  modification. I left the LLM, embedding model, vector database and
+  orchestration framework open, to be decided with decision records.
+- 2026-11-30: I picked option 2 and ran `specify`. The first version covers
+  Python, TypeScript and JavaScript, public GitHub repositories and ZIP uploads,
+  and one local user with no sign-in.
+- 2026-11-30: My constitution draft starts from maintainable, secure,
+  production-ready software, and says "Prefer simplicity over unnecessary
+  abstraction." I also asked for the notes to be updated with it.
+- 2026-11-30: I gave the agent my own draft of the constitution and it became
+  version 2.0.0. I chose to apply the production extras, like database and auth
+  rules, only when the app needs them. The agent updated `AGENTS.md` to match.
+- 2026-11-30: I initialized Spec Kit and the first workspace pass seeded the
+  repository constitution with the agreed engineering principles.
+- 2026-11-29: I will run the Spec Kit init myself. Not done yet.
+
+### Backend
+
+- 2026-11-30: I made Python 3.11+, FastAPI, Pydantic v2, pydantic-settings, uv,
+  Ruff, Pyright and pytest mandatory.
+- 2026-11-29: Stack chosen. The agent filled in uv, Ruff and pytest as default
+  tools; I can still change them.
+
+### Frontend
+
+- 2026-11-30: I made React, TypeScript, Tailwind CSS, Vite, ESLint, Prettier,
+  Vitest and React Testing Library mandatory.
+- 2026-11-29: Stack chosen. Vite, npm, ESLint, Prettier and Vitest are the
+  agent's suggested defaults, open to change.
+
+### Testing
+
+- 2026-12-01: I asked for integration and end-to-end tests in the task phases,
+  then chose to keep both deferred. They are listed in the tasks but not counted.
+- 2026-12-01: Playwright stays as the tool for end-to-end tests, which are still
+  deferred.
+- 2026-11-30: In the planning request I asked for integration tests, retrieval
+  evaluation and end-to-end tests to be defined. They are designed in `docs/`.
+  Building the integration and end-to-end ones is still deferred.
+- 2026-11-30: I decided on unit tests only for now. Integration and end-to-end
+  tests are deferred.
+- 2026-11-30: No application tests yet because there is no application code or
+  approved feature specification.
+- 2026-11-29: No tests yet because there is no code.
+
+### Documentation
+
+- 2026-12-01: The sketches were reviewed and replaced by a high-level design,
+  staged diagrams and ten low-level designs under `docs/architecture/`. The
+  original images are kept.
+- 2026-11-30: The README now has a summary, a status table, known limits and a
+  guide to the sections I still have to write.
+- 2026-11-30: I required `docs/` to be the single home for technical
+  documentation.
+- 2026-11-30: Added the proposed design pages under `docs/`: architecture,
+  reference, quality, operations and decisions.
+- 2026-11-30: Confirmed that the existing MkDocs site builds in strict mode.
+- 2026-11-29: Started the MkDocs site with a home page and a place for decision
+  records.
+
+### Notes
+
+- 2026-11-29: Set up one heading per way of working so entries have a home.
