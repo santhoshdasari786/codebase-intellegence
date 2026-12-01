@@ -28,7 +28,9 @@ def test_connections_are_configured(database: Database) -> None:
     with database.connect() as connection:
         assert connection.execute("pragma journal_mode").fetchone()[0] == "wal"
         assert connection.execute("pragma foreign_keys").fetchone()[0] == 1
-        assert connection.execute("pragma busy_timeout").fetchone()[0] > 0
+        # Longer than removing a repository at the size limit takes.
+        assert connection.execute("pragma busy_timeout").fetchone()[0] >= 60_000
+        assert connection.execute("pragma secure_delete").fetchone()[0] == 1
         assert connection.execute("select vec_version()").fetchone()[0].startswith("v")
 
 

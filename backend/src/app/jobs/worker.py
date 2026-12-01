@@ -15,6 +15,7 @@ from app.jobs.stop import StopSignal
 from app.repositories.models import JobRecord
 from app.storage import jobs as job_storage
 from app.storage import repositories as storage
+from app.storage import versions as version_storage
 from app.storage.database import Database
 
 POLL_SECONDS = 5.0
@@ -105,7 +106,7 @@ class JobWorker:
                     status="failed",
                     error_code="indexing_interrupted",
                 )
-            job_storage.remove_staging_versions(connection)
+            version_storage.remove_staging_versions(connection)
             deletions = {
                 repository: storage.job_ids(connection, repository)
                 for repository in job_storage.repositories_awaiting_deletion(connection)
@@ -117,11 +118,12 @@ class JobWorker:
             for job_id in jobs:
                 await asyncio.to_thread(remove_job_files, self._settings.data_dir, job_id)
             await self._database.write(
-                lambda connection, repository=repository_id: storage.delete_repository(
+                lambda connection, repository=repository_id: version_storage.delete_repository(
                     connection, repository
                 )
             )
         await asyncio.to_thread(remove_leftovers, self._settings.data_dir, queued)
+        await asyncio.to_thread(self._database.checkpoint)
 
     async def _loop(self) -> None:
         while not self._stopping:

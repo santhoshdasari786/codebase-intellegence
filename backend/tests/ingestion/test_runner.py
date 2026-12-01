@@ -15,7 +15,15 @@ from fixtures.repositories import FILES, INDEXED, PLANTED, SKIPPED
 from helpers import FakeUpload
 from jobs.support import GOOD_ZIP, URL, System, build_system
 
-STAGES = ["fetching", "extracting", "discovering", "analysing", "publishing"]
+STAGES = [
+    "fetching",
+    "extracting",
+    "discovering",
+    "analysing",
+    "chunking",
+    "embedding",
+    "publishing",
+]
 
 
 @pytest.fixture
@@ -134,6 +142,8 @@ async def test_progress_counts_files(system: System, monkeypatch: pytest.MonkeyP
         ("extract", "extracting"),
         ("discover_files", "discovering"),
         ("analyse", "analysing"),
+        ("chunk", "chunking"),
+        ("embed", "embedding"),
         ("publish", "publishing"),
     ],
 )

@@ -7,7 +7,7 @@ worked on so far.
 | Story | Page |
 | --- | --- |
 | US1 Add and index | [In progress](us1-add-repository.md) |
-| US2 Ask | `us2-ask.md` |
+| US2 Ask | [In progress](us2-ask.md) |
 | US3 Explore files | [In progress](us3-explore.md) |
 | US4 API explorer | [In progress](us4-endpoints.md) |
 | US5 Dependencies | [In progress](us5-dependencies.md) |

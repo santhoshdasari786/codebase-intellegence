@@ -1,6 +1,7 @@
 # US4: API explorer
 
-**State on 2026-12-01: in progress.** The data is extracted and stored (phase 4). There is no screen or read API yet.
+**State on 2026-12-01: in progress.** The data is extracted, stored and readable
+through the API (phases 4 and 5). There is no screen yet.
 
 ## Built
 
@@ -15,5 +16,5 @@ applications is listed (target 90%). On this project's own code all 13 routes we
 
 ## Not done yet
 
-- The endpoint list and its screen (phases 5 and 7).
+- The endpoint screen (phase 7).
 - Prefixes held in constants or settings are not worked out.

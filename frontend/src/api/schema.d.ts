@@ -158,6 +158,57 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repository_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Files */
+        get: operations["list_files_api_v1_repositories__repository_id__files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}/files/{file_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get File */
+        get: operations["get_file_api_v1_repositories__repository_id__files__file_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}/symbols": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search Symbols */
+        get: operations["search_symbols_api_v1_repositories__repository_id__symbols_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/repositories/{repository_id}/skipped-files": {
         parameters: {
             query?: never;
@@ -175,10 +226,152 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repository_id}/endpoints": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Endpoints */
+        get: operations["list_endpoints_api_v1_repositories__repository_id__endpoints_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}/dependencies": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dependencies */
+        get: operations["list_dependencies_api_v1_repositories__repository_id__dependencies_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}/dependencies/{dependency_id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Dependency Files */
+        get: operations["list_dependency_files_api_v1_repositories__repository_id__dependencies__dependency_id__files_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}/files/{file_id}/relationships": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Relationships */
+        get: operations["get_relationships_api_v1_repositories__repository_id__files__file_id__relationships_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** Dependency */
+        Dependency: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Ecosystem
+             * @enum {string}
+             */
+            ecosystem: "pypi" | "npm";
+            /** Constraint */
+            constraint: string | null;
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "runtime" | "development" | "optional" | "peer";
+            /** Manifest Path */
+            manifest_path: string;
+            /**
+             * Manifest File Id
+             * Format: uuid
+             */
+            manifest_file_id: string;
+            /** Line Start */
+            line_start: number | null;
+            /** Line End */
+            line_end: number | null;
+        };
+        /** Endpoint */
+        Endpoint: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Framework
+             * @enum {string}
+             */
+            framework: "fastapi" | "flask" | "express";
+            /** Method */
+            method: string;
+            /** Path */
+            path: string;
+            /** Resolved */
+            resolved: boolean;
+            /** Handler */
+            handler: string | null;
+            /**
+             * File Id
+             * Format: uuid
+             */
+            file_id: string;
+            /** File Path */
+            file_path: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+        };
+        /** EndpointPage */
+        EndpointPage: {
+            /** Items */
+            items: components["schemas"]["Endpoint"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+            /** Supported Frameworks */
+            supported_frameworks: string[];
+        };
         /** ErrorBody */
         ErrorBody: {
             code: components["schemas"]["ErrorCode"];
@@ -196,6 +389,53 @@ export interface components {
          * @enum {string}
          */
         ErrorCode: "invalid_repository_url" | "repository_unavailable" | "ref_not_found" | "source_fetch_failed" | "source_rate_limited" | "invalid_archive" | "unsafe_archive" | "limit_exceeded" | "no_indexable_files" | "indexing_failed" | "indexing_interrupted" | "duplicate_repository" | "answer_service_unavailable" | "search_service_unavailable" | "not_configured" | "question_invalid" | "invalid_retry" | "unknown_endpoint" | "repository_not_ready" | "not_found" | "job_in_progress" | "model_refused" | "repository_changed" | "invalid_request" | "forbidden_request" | "internal_error";
+        /** FileDetail */
+        FileDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Path */
+            path: string;
+            /** Language */
+            language: string | null;
+            /**
+             * Parse Status
+             * @enum {string}
+             */
+            parse_status: "parsed" | "partial" | "not_parsed";
+            /** Content */
+            content: string;
+            /** Line Count */
+            line_count: number;
+            /** Redaction Count */
+            redaction_count: number;
+            /** Symbols */
+            symbols: components["schemas"]["Symbol"][];
+        };
+        /** FileNode */
+        FileNode: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Path */
+            path: string;
+            /** Language */
+            language: string | null;
+            /**
+             * Parse Status
+             * @enum {string}
+             */
+            parse_status: "parsed" | "partial" | "not_parsed";
+        };
+        /** FileTree */
+        FileTree: {
+            /** Files */
+            files: components["schemas"]["FileNode"][];
+        };
         /** GitHubRepositoryCreate */
         GitHubRepositoryCreate: {
             /**
@@ -216,6 +456,31 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** ImportRef */
+        ImportRef: {
+            /**
+             * File Id
+             * Format: uuid
+             */
+            file_id: string;
+            /** Path */
+            path: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+            /** Raw Target */
+            raw_target: string;
+            /**
+             * Resolution
+             * @enum {string}
+             */
+            resolution: "file" | "package" | "stdlib" | "unresolved";
+            /** Target File Id */
+            target_file_id: string | null;
+            /** Target Path */
+            target_path: string | null;
         };
         /** JobStatus */
         JobStatus: {
@@ -259,6 +524,20 @@ export interface components {
             /** Max Question Chars */
             max_question_chars: number;
         };
+        /** Page[Dependency] */
+        Page_Dependency_: {
+            /** Items */
+            items: components["schemas"]["Dependency"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[ImportRef] */
+        Page_ImportRef_: {
+            /** Items */
+            items: components["schemas"]["ImportRef"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[Repository] */
         Page_Repository_: {
             /** Items */
@@ -273,6 +552,13 @@ export interface components {
             /** Next Cursor */
             next_cursor: string | null;
         };
+        /** Page[Symbol] */
+        Page_Symbol_: {
+            /** Items */
+            items: components["schemas"]["Symbol"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Readiness */
         Readiness: {
             /** Ready */
@@ -281,6 +567,13 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "failed" | "not_configured";
             };
+        };
+        /** Relationships */
+        Relationships: {
+            /** Imports */
+            imports: components["schemas"]["ImportRef"][];
+            /** Imported By */
+            imported_by: components["schemas"]["ImportRef"][];
         };
         /** Repository */
         Repository: {
@@ -322,6 +615,34 @@ export interface components {
              * @enum {string}
              */
             reason: "vcs" | "dependency_dir" | "build_output" | "binary" | "generated" | "minified" | "ignored" | "secret_file" | "too_large" | "encoding" | "lfs_pointer" | "link";
+        };
+        /** Symbol */
+        Symbol: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Qualified Name */
+            qualified_name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "module" | "class" | "function" | "method" | "interface" | "type" | "enum" | "constant";
+            /**
+             * File Id
+             * Format: uuid
+             */
+            file_id: string;
+            /** Path */
+            path: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
         };
         /** SystemInfo */
         SystemInfo: {
@@ -800,6 +1121,133 @@ export interface operations {
             };
         };
     };
+    list_files_api_v1_repositories__repository_id__files_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileTree"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_file_api_v1_repositories__repository_id__files__file_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FileDetail"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    search_symbols_api_v1_repositories__repository_id__symbols_get: {
+        parameters: {
+            query: {
+                /** @description An exact name */
+                q: string;
+                kind?: ("module" | "class" | "function" | "method" | "interface" | "type" | "enum" | "constant") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Symbol_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
     list_skipped_files_api_v1_repositories__repository_id__skipped_files_get: {
         parameters: {
             query?: {
@@ -822,6 +1270,183 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Page_SkippedFile_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_endpoints_api_v1_repositories__repository_id__endpoints_get: {
+        parameters: {
+            query?: {
+                /** @description Part of a path or handler */
+                q?: string | null;
+                method?: string | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EndpointPage"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_dependencies_api_v1_repositories__repository_id__dependencies_get: {
+        parameters: {
+            query?: {
+                /** @description Part of a name */
+                q?: string | null;
+                scope?: ("runtime" | "development" | "optional" | "peer") | null;
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Dependency_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_dependency_files_api_v1_repositories__repository_id__dependencies__dependency_id__files_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+                dependency_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ImportRef_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_relationships_api_v1_repositories__repository_id__files__file_id__relationships_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+                file_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Relationships"];
                 };
             };
             /** @description Invalid request */

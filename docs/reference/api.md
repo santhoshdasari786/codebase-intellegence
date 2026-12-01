@@ -188,6 +188,8 @@ class ImportRef(BaseModel):
     line_end: int
     raw_target: str
     resolution: Literal["file", "package", "stdlib", "unresolved"]
+    target_file_id: UUID | None   # when the target is in the repository
+    target_path: str | None
 
 class Relationships(BaseModel):
     imports: list[ImportRef]

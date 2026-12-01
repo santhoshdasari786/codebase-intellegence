@@ -12,7 +12,9 @@ Structured JSON logs through `structlog`, to standard output. Every request and 
 | `question.reranked` | kept ids, scores, threshold, decision |
 | `question.generated` | provider, model, prompt version, tokens, stop reason, fallback use, first text and total time, estimated cost |
 | `question.checked` | citations valid and removed, unsupported blocks, outcome |
+| `job.embedded` | pieces, tokens, model |
 | `provider.retry` | service, attempt, wait |
+| `provider.failed` | service, error type |
 
 Logs hold identifiers, paths and line numbers, not file content, answers or keys. Question
 text is logged only at debug level. One `trace_id` follows a question from retrieval to

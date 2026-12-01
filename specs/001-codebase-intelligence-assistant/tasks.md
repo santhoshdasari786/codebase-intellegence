@@ -155,7 +155,7 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 Two choices by the owner on 2026-12-01: T103 (re-index routes) was built in this phase
 because retry needs it, and a run publishes the stored files before analysis and search
-exist. T091 stays open for its search checks; its switching and failure cases are tested.
+exist. T091 was completed in phase 5.
 
 ---
 
@@ -205,33 +205,33 @@ queries, for the reason recorded in decision 0005.
 
 ### Tests first
 
-- [ ] T088 [P] [US2] Write chunking tests: exact lines, whole functions, oversize splitting and overlap, docs headings, windows, metadata in `backend/tests/analysis/test_chunking.py` (AC-08)
-- [ ] T089 [P] [US2] Write embedder tests with a faked client: batching, retries, usage, failure in `backend/tests/providers/test_embeddings.py` (AC-22, ES-019). Request 1,024 dimensions and fail on any other size (FR-021)
-- [ ] T090 [P] [US2] Write vector and keyword storage tests: filters, version isolation, deletion in `backend/tests/storage/test_search_indexes.py` (AC-10)
-- [ ] T091 [P] [US7] Write publish and re-index tests: atomic switch, failure keeps old version, model mismatch in `backend/tests/repositories/test_reindex.py` (AC-17). A successful ZIP re-index updates the source key; a file of another repository is refused (FR-006)
-- [ ] T092 [P] [US1] Extend runner tests for chunking, embedding and publishing stages and parse problem counts in `backend/tests/ingestion/test_runner_indexing.py` (ES-019)
-- [ ] T093 [P] [US2] Write suggested question tests: each template, at most four, none without facts in `backend/tests/ingestion/test_suggestions.py` (AC-23)
-- [ ] T094 [P] [US3] Write read API tests for tree, file detail, symbol search, endpoints, dependencies and relationships in `backend/tests/api/test_explorer.py` (AC-15, NFR-001). A file or dependency identifier from another repository is refused (FR-026)
+- [X] T088 [P] [US2] Write chunking tests: exact lines, whole functions, oversize splitting and overlap, docs headings, windows, metadata in `backend/tests/analysis/test_chunking.py` (AC-08)
+- [X] T089 [P] [US2] Write embedder tests with a faked client: batching, retries, usage, failure in `backend/tests/providers/test_embeddings.py` (AC-22, ES-019). Request 1,024 dimensions and fail on any other size (FR-021)
+- [X] T090 [P] [US2] Write vector and keyword storage tests: filters, version isolation, deletion in `backend/tests/storage/test_search_indexes.py` (AC-10)
+- [X] T091 [P] [US7] Write publish and re-index tests: atomic switch, failure keeps old version, model mismatch in `backend/tests/repositories/test_reindex.py` (AC-17). A successful ZIP re-index updates the source key; a file of another repository is refused (FR-006)
+- [X] T092 [P] [US1] Extend runner tests for chunking, embedding and publishing stages and parse problem counts in `backend/tests/ingestion/test_runner_indexing.py` (ES-019)
+- [X] T093 [P] [US2] Write suggested question tests: each template, at most four, none without facts in `backend/tests/ingestion/test_suggestions.py` (AC-23)
+- [X] T094 [P] [US3] Write read API tests for tree, file detail, symbol search, endpoints, dependencies and relationships in `backend/tests/api/test_explorer.py` (AC-15, NFR-001). A file or dependency identifier from another repository is refused (FR-026)
 
 ### Implementation
 
-- [ ] T095 [US2] Implement symbol-aware chunking and metadata in `backend/src/app/analysis/chunking.py` (FR-020)
-- [ ] T096 [P] [US2] Define the `Embedder` interface and Voyage adapter with a deterministic fake in `backend/src/app/providers/embeddings.py` and `backend/tests/fakes.py` (FR-021, NFR-008)
-- [ ] T097 [US2] Create migration `backend/src/app/storage/migrations/004_search.sql` for data-model.md `chunk.symbol_id`, `chunk.language`, `chunk.file_kind`, `chunk.symbol_kind`, `chunk.line_start`, `chunk.line_end`, `chunk_vector.embedding`, `chunk_fts.content`, `repository_version.embedding_model`, `repository_version.embedding_dimensions`
-- [ ] T098 [P] [US2] Implement `VectorIndex` in `backend/src/app/storage/vectors.py`
-- [ ] T099 [P] [US2] Implement `KeywordIndex` in `backend/src/app/storage/keywords.py` (FR-022)
-- [ ] T100 [US7] Implement atomic publish, old version removal and full deletion of search rows in `backend/src/app/storage/versions.py` (FR-026, FR-044). Update the ZIP source key on publish (FR-006)
-- [ ] T101 [US1] Add chunking, embedding and publishing stages with summary counts to `backend/src/app/ingestion/runner.py` (FR-005, FR-013)
-- [ ] T102 [US2] Implement rule-based suggested questions stored in the version summary in `backend/src/app/ingestion/suggestions.py` (FR-051)
+- [X] T095 [US2] Implement symbol-aware chunking and metadata in `backend/src/app/analysis/chunking.py` (FR-020)
+- [X] T096 [P] [US2] Define the `Embedder` interface and Voyage adapter with a deterministic fake in `backend/src/app/providers/embeddings.py` and `backend/tests/fakes.py` (FR-021, NFR-008)
+- [X] T097 [US2] Create migration `backend/src/app/storage/migrations/004_search.sql` for data-model.md `chunk.symbol_id`, `chunk.language`, `chunk.file_kind`, `chunk.symbol_kind`, `chunk.line_start`, `chunk.line_end`, `chunk_vector.embedding`, `chunk_fts.content`, `repository_version.embedding_model`, `repository_version.embedding_dimensions`
+- [X] T098 [P] [US2] Implement `VectorIndex` in `backend/src/app/storage/vectors.py`
+- [X] T099 [P] [US2] Implement `KeywordIndex` in `backend/src/app/storage/keywords.py` (FR-022)
+- [X] T100 [US7] Implement atomic publish, old version removal and full deletion of search rows in `backend/src/app/storage/versions.py` (FR-026, FR-044). Update the ZIP source key on publish (FR-006)
+- [X] T101 [US1] Add chunking, embedding and publishing stages with summary counts to `backend/src/app/ingestion/runner.py` (FR-005, FR-013)
+- [X] T102 [US2] Implement rule-based suggested questions stored in the version summary in `backend/src/app/ingestion/suggestions.py` (FR-051)
 - [X] T103 [US7] Implement GitHub and ZIP re-index routes, refused while a job runs, in `backend/src/app/repositories/service.py` and `backend/src/app/api/repositories.py` (FR-042, ES-017). Run the archive check and refuse another repository's ZIP (ES-010)
-- [ ] T104 [US3] Define explorer, endpoint, dependency and relationship models in `backend/src/app/api/schemas/explorer.py`, `endpoints.py` and `packages.py` from the API page
-- [ ] T105 [US3] Implement tree, file detail and symbol search in `backend/src/app/api/explorer.py` with paging (FR-036)
-- [ ] T106 [P] [US4] Implement the endpoints route with filters and supported frameworks in `backend/src/app/api/endpoints.py` (FR-037)
-- [ ] T107 [P] [US5] Implement dependency, importing-files and relationships routes in `backend/src/app/api/packages.py` (FR-038)
+- [X] T104 [US3] Define explorer, endpoint, dependency and relationship models in `backend/src/app/api/schemas/explorer.py`, `endpoints.py` and `packages.py` from the API page
+- [X] T105 [US3] Implement tree, file detail and symbol search in `backend/src/app/api/explorer.py` with paging (FR-036)
+- [X] T106 [P] [US4] Implement the endpoints route with filters and supported frameworks in `backend/src/app/api/endpoints.py` (FR-037)
+- [X] T107 [P] [US5] Implement dependency, importing-files and relationships routes in `backend/src/app/api/packages.py` (FR-038)
 
 ### Validation
 
-- [ ] T108 Run all checks, time indexing of a 500 file repository and explorer reads at the size limit, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-08, AC-17, SC-002, NFR-001)
+- [X] T108 Run all checks, time indexing of a 500 file repository and explorer reads at the size limit, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-08, AC-17, SC-002, NFR-001)
 
 **Checkpoint**: repositories reach ready and can be searched and re-indexed.
 

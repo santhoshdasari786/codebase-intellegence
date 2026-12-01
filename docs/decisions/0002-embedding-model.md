@@ -65,8 +65,11 @@ Measured on 2026-12-01 with the owner's model API key and made-up sample code:
 | `rerank-3` | Ranked the matching snippet first; 0.40 s |
 | Rate limits | 8 requests in 3.1 s, then one batch of 24 texts and 24,792 tokens in 1.2 s, all accepted, so the free trial limits above did not apply to this key |
 
-The actual limits of the account were not read. Indexing speed on a real repository is
-not measured yet.
+The actual limits of the account were not read.
+
+Indexing a made-up repository of 500 files and 44,564 lines in the container took 148
+seconds, of which 144 were embedding: 6,174 pieces, 490,106 tokens, no retries. The
+target is 300 seconds (SC-002). Batches are sent one at a time.
 
 ## Python and FastAPI integration
 

@@ -8,6 +8,8 @@ export function JobProgress({ job }: { job: Job }) {
   const id = useId()
   const current = job.stage === null ? -1 : PIPELINE.indexOf(job.stage)
   const stage = job.status === 'queued' || job.stage === null ? null : STAGES[job.stage]
+  // Search data is built piece by piece; the other stages count files.
+  const unit = job.stage === 'embedding' ? 'pieces' : 'files'
 
   return (
     <section aria-labelledby={id} className="rounded-xl border border-line bg-panel p-5">
@@ -39,12 +41,12 @@ export function JobProgress({ job }: { job: Job }) {
           <progress
             value={job.progress_done}
             max={job.progress_total}
-            aria-label="Files processed"
+            aria-label={`Processed ${unit}`}
             className="h-2 w-full accent-accent"
           />
           <p className="mt-1 text-sm text-muted">
             {job.progress_done.toLocaleString('en')} of {job.progress_total.toLocaleString('en')}{' '}
-            files
+            {unit}
           </p>
         </div>
       )}

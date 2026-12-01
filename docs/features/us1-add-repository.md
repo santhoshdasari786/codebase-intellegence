@@ -1,8 +1,8 @@
 # US1: add a repository and see it indexed
 
 **State on 2026-12-01: in progress.** A repository is fetched, unpacked, filtered,
-stripped of secrets, analysed, stored and shown as ready. Search data is not built
-(phase 5), so repositories added now must be re-indexed after it.
+stripped of secrets, analysed, split into pieces, given search data and shown as
+ready. Repositories added by an earlier build must be re-indexed to get it.
 
 ## Built
 
@@ -32,8 +32,8 @@ stripped of secrets, analysed, stored and shown as ready. Search data is not bui
 ## Acceptance criteria
 
 AC-01, AC-02, AC-03 and AC-05 are met for what is built. AC-04 holds for stored
-content and logs; nothing is shown in a source viewer or sent to an AI service yet, so
-those parts are checked later.
+content, logs and the text sent to the search service. The source viewer and answers
+are checked later.
 
 ## Known problems
 

@@ -62,8 +62,25 @@ describe('progress', () => {
     expect(step('Finding files')).toHaveTextContent('In progress')
     expect(step('Finding files')).toHaveAttribute('aria-current', 'step')
     expect(step('Reading code')).toHaveTextContent('Waiting')
+    expect(step('Splitting into pieces')).toHaveTextContent('Waiting')
+    expect(step('Building search data')).toHaveTextContent('Waiting')
     expect(step('Finishing')).toHaveTextContent('Waiting')
     expect(screen.getByText('120 of 2,000 files')).toBeVisible()
+  })
+
+  it('counts pieces while building search data', async () => {
+    const embedding = repository({
+      state: 'indexing',
+      latest_job: {
+        status: 'running',
+        stage: 'embedding',
+        progress_done: 64,
+        progress_total: 900,
+      },
+    })
+    open({ repositories: [embedding] })
+
+    expect(await screen.findByText('64 of 900 pieces')).toBeVisible()
   })
 
   it('announces the stage and not the counts', async () => {

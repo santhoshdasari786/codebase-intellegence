@@ -157,9 +157,14 @@ Details of what is read:
 | Class | One header piece (declaration and fields) and one piece per method; a class of about 400 tokens or less stays whole |
 | Module level code | Imports and top-level statements grouped |
 | Unit over about 1,500 tokens | Split at child statements, then by line windows with 10 lines of overlap |
-| Markdown and docs | By heading, split if oversized |
+| Markdown | By heading, split if oversized |
 | Other text and unparsed files | 80 line windows with 10 lines of overlap |
 
 Each piece keeps its exact start and end line, path, language, file kind, symbol name and
 kind. A header with path, language and symbol is added to the text that is embedded but is
 not part of the cited lines. Token counts are estimated at four characters per token.
+
+A large class gives pieces for the code between its methods as well as its header. Other
+documentation formats, such as reStructuredText, use line windows. A very long line stays
+one piece; only the text sent to the search service is cut, at 24,000 characters.
+Statements are found by indentation.

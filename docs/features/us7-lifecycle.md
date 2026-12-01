@@ -1,7 +1,7 @@
 # US7: re-index and delete repositories
 
-**State on 2026-12-01: in progress.** Delete and the re-index service are built. The
-screen offers a new run only after a failure.
+**State on 2026-12-01: in progress.** The backend for delete and re-index is complete.
+The screen offers a new run only after a failure.
 
 ## Built (phase 2)
 
@@ -26,8 +26,14 @@ hidden; adding the same source again finishes the deletion first.
   published version stays until the new one succeeds; a ZIP belonging to another
   repository is refused. Tests: `backend/tests/repositories/test_reindex.py`.
 
+## Added in phase 5
+
+- A new version, with its search data, is invisible until it is published in one step. A
+  failed run keeps the old index.
+- Delete removes search rows, and deleted code is overwritten on disk. Deleting a
+  repository at the 2,000-file limit took about 6 seconds.
+
 ## Not done yet
 
 - Re-index buttons for a ready repository and notices on earlier citations (phase 7).
-- Search tables do not exist yet; phase 5 must remove their rows explicitly.
-- AC-17 is not complete until the above is done.
+- AC-17 is complete for the backend only; marking old citations needs answers.

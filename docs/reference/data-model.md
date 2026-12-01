@@ -111,6 +111,8 @@ entry per external call with service, model and token counts), `estimated_cost_u
   The previous version's rows are then removed, including vector and keyword rows.
 - Virtual tables do not cascade, so deletion removes their rows explicitly in the same
   transaction. A test checks nothing remains.
+- Deleted content is overwritten on disk (`secure_delete`), the keyword index is merged
+  after a removal and the write-ahead log is emptied after a repository is deleted.
 - `1 <= line_start <= line_end <= file.line_count`.
 
 ## Repository state

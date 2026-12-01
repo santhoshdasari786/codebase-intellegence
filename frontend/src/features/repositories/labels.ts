@@ -21,12 +21,14 @@ export const STAGES: Record<Stage, string> = {
   publishing: 'Finishing',
 }
 
-/** The stages a run goes through today. Later phases add the missing ones. */
+/** The stages of a run, in order. */
 export const PIPELINE: readonly Stage[] = [
   'fetching',
   'extracting',
   'discovering',
   'analysing',
+  'chunking',
+  'embedding',
   'publishing',
 ]
 

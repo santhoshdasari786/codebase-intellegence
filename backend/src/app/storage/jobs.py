@@ -1,4 +1,4 @@
-"""SQL for running jobs and publishing versions. Callers own the transaction."""
+"""SQL for running jobs. Callers own the transaction."""
 
 import json
 import sqlite3
@@ -6,7 +6,7 @@ from datetime import datetime
 from uuid import UUID
 
 from app.core.errors import AppError
-from app.repositories.models import JobRecord, Stage, VersionSummaryData
+from app.repositories.models import JobRecord, Stage
 from app.storage.repositories import format_time, job_from_row
 
 
@@ -64,60 +64,6 @@ def succeed(connection: sqlite3.Connection, job_id: UUID, moment: datetime) -> b
         (format_time(moment), str(job_id)),
     )
     return cursor.rowcount == 1
-
-
-def create_staging_version(
-    connection: sqlite3.Connection, job: JobRecord, revision: str, model: str, dimensions: int
-) -> int:
-    row = connection.execute(
-        "insert into repository_version (repository_id, status, revision, embedding_model, "
-        "embedding_dimensions) values (?, 'staging', ?, ?, ?) returning id",
-        (str(job.repository_id), revision, model, dimensions),
-    ).fetchone()
-    connection.execute(
-        "update ingestion_job set version_id = ? where id = ?", (row["id"], str(job.id))
-    )
-    return int(row["id"])
-
-
-def make_current(
-    connection: sqlite3.Connection,
-    repository_id: UUID,
-    version_id: int,
-    summary: VersionSummaryData,
-    moment: datetime,
-) -> None:
-    """Switch to the new version and remove the previous one, in the caller's transaction."""
-
-    stamp = format_time(moment)
-    connection.execute(
-        "update repository_version set status = 'current', indexed_at = ?, summary = ? "
-        "where id = ?",
-        (stamp, summary.model_dump_json(), version_id),
-    )
-    connection.execute(
-        "update repository set current_version_id = ?, updated_at = ?, "
-        # A ZIP is identified by the content that is published.
-        "source_key = case source_type when 'zip' then "
-        "(select revision from repository_version where id = ?) else source_key end "
-        "where id = ?",
-        (version_id, stamp, version_id, str(repository_id)),
-    )
-    connection.execute(
-        "delete from repository_version where repository_id = ? and id != ?",
-        (str(repository_id), version_id),
-    )
-
-
-def remove_staging_versions(
-    connection: sqlite3.Connection, repository_id: UUID | None = None
-) -> None:
-    target = None if repository_id is None else str(repository_id)
-    connection.execute(
-        "delete from repository_version where status = 'staging' "
-        "and (? is null or repository_id = ?)",
-        (target, target),
-    )
 
 
 def running_jobs(connection: sqlite3.Connection) -> list[JobRecord]:

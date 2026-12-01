@@ -158,9 +158,3 @@ def request_deletion(connection: sqlite3.Connection, repository_id: UUID, moment
         "where repository_id = ? and status in ('queued', 'running')",
         (stamp, str(repository_id)),
     )
-
-
-def delete_repository(connection: sqlite3.Connection, repository_id: UUID) -> None:
-    """Remove every row of a repository. Versions and jobs follow by cascade."""
-
-    connection.execute("delete from repository where id = ?", (str(repository_id),))

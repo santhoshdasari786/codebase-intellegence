@@ -12,7 +12,8 @@ import sqlite_vec  # pyright: ignore[reportMissingTypeStubs] - the package ships
 
 from app.core.logging import get_logger
 
-BUSY_TIMEOUT_MS = 5_000
+# A writer waits this long. Removing a large repository holds the lock for seconds.
+BUSY_TIMEOUT_MS = 60_000
 
 
 def _load_vector_extension(connection: sqlite3.Connection) -> None:
@@ -39,6 +40,8 @@ class Database:
             connection.execute("pragma journal_mode = wal")
             connection.execute("pragma synchronous = normal")
             connection.execute("pragma foreign_keys = on")
+            # Deleted content is overwritten, so removed code does not linger on disk.
+            connection.execute("pragma secure_delete = on")
             _load_vector_extension(connection)
             yield connection
 
@@ -77,6 +80,12 @@ class Database:
         context = contextvars.copy_context()
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._executor, context.run, call)
+
+    def checkpoint(self) -> None:
+        """Move the write-ahead log into the database and empty it."""
+
+        with self.connect() as connection:
+            connection.execute("pragma wal_checkpoint(truncate)").fetchall()
 
     def check_database(self) -> bool:
         try:

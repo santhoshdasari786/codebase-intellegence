@@ -1,6 +1,7 @@
 # US3: explore files and symbols
 
-**State on 2026-12-01: in progress.** The data is extracted and stored (phase 4). There is no screen or read API yet.
+**State on 2026-12-01: in progress.** The data is extracted, stored and readable
+through the API (phases 4 and 5). There is no screen yet.
 
 ## Built
 
@@ -16,5 +17,8 @@ symbols were stored and none pointed outside its file.
 
 ## Not done yet
 
-- File tree, source view and name search (phases 5 and 7).
+- The file tree, source view and search screens (phase 7).
+
+The API gives the file tree, a file with its symbols and exact name search. On a
+2,000-file repository each read took 60 ms or less (target 2 s).
 - A constant exported later with `export { name }` is not listed as an exported constant.

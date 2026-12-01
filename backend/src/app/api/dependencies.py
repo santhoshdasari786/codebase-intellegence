@@ -6,6 +6,7 @@ from typing import Annotated, cast
 from fastapi import Depends, Request
 
 from app.core.settings import Settings
+from app.explorer.service import ExplorerService
 from app.repositories.service import RepositoryService
 from app.storage.database import Database
 from app.system.service import SystemService
@@ -17,6 +18,7 @@ class Container:
     database: Database
     system: SystemService
     repositories: RepositoryService
+    explorer: ExplorerService
 
 
 def get_container(request: Request) -> Container:
@@ -31,3 +33,9 @@ def get_repository_service(
     container: Annotated[Container, Depends(get_container)],
 ) -> RepositoryService:
     return container.repositories
+
+
+def get_explorer_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> ExplorerService:
+    return container.explorer

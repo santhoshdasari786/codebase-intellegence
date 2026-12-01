@@ -10,7 +10,7 @@ from app.core.errors import AppError, ErrorCode
 from app.core.settings import Settings
 from app.factory import create_app
 from archives import zip_bytes
-from fakes import FakeGitHub
+from fakes import FakeEmbedder, FakeGitHub
 
 BASE = "/api/v1/repositories"
 ARCHIVE = zip_bytes(
@@ -25,7 +25,7 @@ def github() -> FakeGitHub:
 
 @pytest.fixture
 def client(make_settings: Callable[..., Settings], github: FakeGitHub) -> Iterator[TestClient]:
-    app = create_app(make_settings(), github=github)
+    app = create_app(make_settings(), github=github, embedder=FakeEmbedder())
     with TestClient(app, base_url="http://localhost") as client:
         yield client
 

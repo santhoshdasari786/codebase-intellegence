@@ -39,6 +39,7 @@ nav:
   - Features:
       - Notes by story: features/index.md
       - US1 Add a repository: features/us1-add-repository.md
+      - US2 Ask: features/us2-ask.md
       - US3 Explore files: features/us3-explore.md
       - US4 API explorer: features/us4-endpoints.md
       - US5 Dependencies: features/us5-dependencies.md

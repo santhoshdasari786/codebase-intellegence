@@ -1,14 +1,13 @@
 """Add, find, list and delete repositories."""
 
 import asyncio
-import base64
-import binascii
 import sqlite3
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
-from pydantic import TypeAdapter, ValidationError
+from pydantic import TypeAdapter
 
+from app.core.cursor import decode_cursor, encode_cursor
 from app.core.errors import AppError, ErrorCode
 from app.core.logging import get_logger
 from app.core.settings import Settings
@@ -30,30 +29,15 @@ from app.sources.github_url import parse_github_url
 from app.sources.zip import ReceivedZip, Upload, receive_zip, zip_repository_name
 from app.storage import files as file_storage
 from app.storage import repositories as storage
+from app.storage import versions as version_storage
 from app.storage.database import Database
 
 _CURSOR = TypeAdapter(tuple[str, str])
 _PATH_CURSOR = TypeAdapter(str)
 
 
-def _bad_cursor() -> AppError:
-    return AppError(
-        ErrorCode.INVALID_REQUEST,
-        "The page cursor is not valid.",
-        details={"field": "cursor"},
-    )
-
-
-def _decode[T](cursor: str, adapter: TypeAdapter[T]) -> T:
-    try:
-        return adapter.validate_json(base64.b64decode(cursor, altchars=b"-_", validate=True))
-    except (binascii.Error, ValueError, ValidationError) as error:
-        raise _bad_cursor() from error
-
-
-def _encode_cursor(repository: RepositoryRecord) -> str:
-    position = (storage.format_time(repository.created_at), str(repository.id))
-    return base64.urlsafe_b64encode(_CURSOR.dump_json(position)).decode("ascii")
+def _position(repository: RepositoryRecord) -> tuple[str, str]:
+    return storage.format_time(repository.created_at), str(repository.id)
 
 
 class RepositoryService:
@@ -130,7 +114,7 @@ class RepositoryService:
         cursor: str | None,
         limit: int,
     ) -> SkippedFilePage:
-        after = None if cursor is None else _decode(cursor, _PATH_CURSOR)
+        after = None if cursor is None else decode_cursor(cursor, _PATH_CURSOR)
         version = (await self.get(repository_id)).current_version
         if version is None:
             raise AppError(ErrorCode.REPOSITORY_NOT_READY)
@@ -142,8 +126,7 @@ class RepositoryService:
         shown = found[:limit]
         next_cursor = None
         if len(found) > limit:
-            position = _PATH_CURSOR.dump_json(shown[-1].path)
-            next_cursor = base64.urlsafe_b64encode(position).decode("ascii")
+            next_cursor = encode_cursor(shown[-1].path, _PATH_CURSOR)
         return SkippedFilePage(items=shown, next_cursor=next_cursor)
 
     async def get(self, repository_id: UUID) -> RepositoryDetail:
@@ -156,7 +139,7 @@ class RepositoryService:
         return await self._database.run(read)
 
     async def list_page(self, cursor: str | None, limit: int) -> RepositoryPage:
-        after = None if cursor is None else _decode(cursor, _CURSOR)
+        after = None if cursor is None else decode_cursor(cursor, _CURSOR)
 
         def read(connection: sqlite3.Connection) -> RepositoryPage:
             # One extra row shows whether another page follows.
@@ -164,7 +147,9 @@ class RepositoryService:
             shown = found[:limit]
             return RepositoryPage(
                 items=[storage.detail(connection, repository) for repository in shown],
-                next_cursor=_encode_cursor(shown[-1]) if len(found) > limit else None,
+                next_cursor=encode_cursor(_position(shown[-1]), _CURSOR)
+                if len(found) > limit
+                else None,
             )
 
         return await self._database.run(read)
@@ -187,8 +172,9 @@ class RepositoryService:
         for job_id in jobs:
             await asyncio.to_thread(remove_job_files, self._settings.data_dir, job_id)
         await self._database.write(
-            lambda connection: storage.delete_repository(connection, repository_id)
+            lambda connection: version_storage.delete_repository(connection, repository_id)
         )
+        await asyncio.to_thread(self._database.checkpoint)
         get_logger(__name__).info("repository.deleted", repository=str(repository_id))
 
     async def _create(

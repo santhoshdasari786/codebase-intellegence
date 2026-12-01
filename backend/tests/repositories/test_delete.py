@@ -21,6 +21,9 @@ def rows_left(database: Database) -> dict[str, int]:
                 "select name from sqlite_master where type = 'table' "
                 "and name != 'schema_migration' and name not like 'sqlite_%'"
             )
+            # The search indexes keep bookkeeping rows in tables of their own. The
+            # indexes themselves are checked, and file bytes in the indexing tests.
+            if not row["name"].startswith(("chunk_fts_", "chunk_vector_"))
         ]
         counts = {
             name: connection.execute(f'select count(*) from "{name}"').fetchone()[0]  # noqa: S608

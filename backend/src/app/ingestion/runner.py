@@ -1,4 +1,4 @@
-"""Run one indexing job through its stages. Search data comes later."""
+"""Run one indexing job through its stages."""
 
 import asyncio
 import hashlib
@@ -13,13 +13,16 @@ from pathlib import Path
 
 import structlog
 
+from app.analysis.chunking import chunk_file, embedding_text
 from app.analysis.repository import RepositoryAnalysis, analyse_files
 from app.core.errors import AppError, ErrorCode
 from app.core.logging import get_logger
 from app.core.settings import Settings
 from app.ingestion.discovery import DiscoveryLimits, discover, list_paths
+from app.ingestion.suggestions import suggest_questions
 from app.jobs.cleanup import remove_job_files, upload_path, work_path
 from app.jobs.stop import JobStopped, StopSignal, run_unless_stopped
+from app.providers.embeddings import EMBEDDING_DIMENSIONS, Embedder
 from app.repositories.models import (
     IndexedFile,
     JobRecord,
@@ -33,14 +36,17 @@ from app.sources.archive_check import ArchiveLimits
 from app.sources.github import RepositoryHost
 from app.sources.github_url import parse_github_url
 from app.storage import analysis as analysis_storage
+from app.storage import chunks as chunk_storage
 from app.storage import files as file_storage
 from app.storage import jobs as job_storage
 from app.storage import repositories as storage
+from app.storage import versions as version_storage
 from app.storage.database import Database
+from app.storage.vectors import SqliteVectorIndex, VectorEntry
 
-EMBEDDING_DIMENSIONS = 1024
 _BATCH_FILES = 100
 _PROGRESS_EVERY = 25
+_EMBED_BATCH = 64
 _HASH_CHUNK = 1024 * 1024
 
 
@@ -57,10 +63,18 @@ def _hash_file(path: Path) -> str:
 
 
 class IngestionRunner:
-    def __init__(self, database: Database, settings: Settings, github: RepositoryHost) -> None:
+    def __init__(
+        self,
+        database: Database,
+        settings: Settings,
+        github: RepositoryHost,
+        embedder: Embedder,
+    ) -> None:
         self._database = database
         self._settings = settings
         self._github = github
+        self._embedder = embedder
+        self._vectors = SqliteVectorIndex()
 
     async def run(self, job: JobRecord, stop: StopSignal) -> None:
         """Index the job's repository, or record why that failed. Never raises for either."""
@@ -78,6 +92,8 @@ class IngestionRunner:
                 version = await self._create_version(job, revision)
                 summary = await self.discover_files(job, version, extraction, stop)
                 summary = await self.analyse(job, version, summary, stop)
+                await self.chunk(job, version, stop)
+                await self.embed(job, version, stop)
                 await self.publish(job, version, summary, stop)
                 status = "succeeded"
             except JobStopped as stopped:
@@ -215,7 +231,67 @@ class IngestionRunner:
                     "endpoints": len(analysis.endpoints),
                     "dependencies": len(analysis.dependencies),
                     "parse_problems": analysis.parse_problems,
+                    "suggested_questions": suggest_questions(analysis),
                 }
+            )
+
+    async def chunk(self, job: JobRecord, version: int, stop: StopSignal) -> None:
+        async with self._stage(job, "chunking", stop):
+            await asyncio.to_thread(self._chunk_version, job, version, stop)
+
+    def _chunk_version(self, job: JobRecord, version: int, stop: StopSignal) -> None:
+        """Runs on a worker thread, with its own connections."""
+
+        with self._database.connect() as connection:
+            total = analysis_storage.count_indexed(connection, version)
+            for done, file in enumerate(chunk_storage.files_to_chunk(connection, version), 1):
+                stop.check()
+                pieces = chunk_file(
+                    language=file.language,
+                    kind=file.kind,
+                    content=file.content,
+                    symbols=file.symbols,
+                    parse_status=file.parse_status,
+                )
+                with self._database.transaction() as writer:
+                    chunk_storage.insert_chunks(writer, version, file, pieces)
+                    if done % _PROGRESS_EVERY == 0 or done == total:
+                        job_storage.set_progress(writer, job.id, done, total)
+
+    async def embed(self, job: JobRecord, version: int, stop: StopSignal) -> None:
+        async with self._stage(job, "embedding", stop):
+            total = await self._database.run(
+                lambda connection: chunk_storage.count_chunks(connection, version)
+            )
+            await self.report_progress(job, 0, total)
+            done = tokens = last = 0
+            while batch := await self._database.run(
+                lambda connection, after=last: chunk_storage.chunks_after(
+                    connection, version, after, _EMBED_BATCH
+                )
+            ):
+                texts = [embedding_text(item.path, item.chunk) for item in batch]
+                result = await run_unless_stopped(self._embedder.embed_documents(texts), stop)
+                entries = [
+                    VectorEntry(
+                        chunk_id=item.id,
+                        version_id=version,
+                        language=item.chunk.language,
+                        file_kind=item.chunk.file_kind,
+                        symbol_kind=item.chunk.symbol_kind or "",
+                        embedding=vector,
+                    )
+                    for item, vector in zip(batch, result.vectors, strict=True)
+                ]
+                await self._database.write(
+                    lambda connection, entries=entries: self._vectors.add(connection, entries)
+                )
+                done += len(batch)
+                tokens += result.tokens
+                last = batch[-1].id
+                await self.report_progress(job, done, total)
+            get_logger(__name__).info(
+                "job.embedded", pieces=done, tokens=tokens, model=self._embedder.model
             )
 
     def _analyse_version(
@@ -248,7 +324,7 @@ class IngestionRunner:
                 repository = storage.get_repository(connection, job.repository_id)
                 if repository is not None and repository.source_type == "zip":
                     self._refuse_taken_source(connection, repository, version)
-                job_storage.make_current(connection, job.repository_id, version, summary, now)
+                version_storage.publish(connection, job.repository_id, version, summary, now)
 
             await self._database.write(switch)
 
@@ -289,8 +365,8 @@ class IngestionRunner:
 
     async def _create_version(self, job: JobRecord, revision: str) -> int:
         return await self._database.write(
-            lambda connection: job_storage.create_staging_version(
-                connection, job, revision, self._settings.embedding_model, EMBEDDING_DIMENSIONS
+            lambda connection: version_storage.create_staging_version(
+                connection, job, revision, self._embedder.model, EMBEDDING_DIMENSIONS
             )
         )
 
@@ -298,7 +374,7 @@ class IngestionRunner:
         """Remove the unpublished version and record the failure, in one transaction."""
 
         def write(connection: sqlite3.Connection) -> None:
-            job_storage.remove_staging_versions(connection, job.repository_id)
+            version_storage.remove_staging_versions(connection, job.repository_id)
             if failure is not None:
                 job_storage.fail(connection, job.id, failure, datetime.now(UTC))
 

@@ -11,7 +11,7 @@ from app.repositories.models import RepositoryDetail
 from app.repositories.service import RepositoryService
 from app.storage.database import Database
 from archives import zip_bytes
-from fakes import FakeGitHub
+from fakes import FakeEmbedder, FakeGitHub
 
 GOOD_ZIP = zip_bytes([("repo/app/main.py", b"x = 1\n"), ("repo/README.md", b"# Demo\n")])
 URL = "https://github.com/owner/repo"
@@ -22,6 +22,7 @@ class System:
     settings: Settings
     database: Database
     github: FakeGitHub
+    embedder: FakeEmbedder
     runner: IngestionRunner
     worker: JobWorker
     service: RepositoryService
@@ -52,7 +53,8 @@ Build = Callable[..., System]
 
 def build_system(settings: Settings, database: Database) -> System:
     github = FakeGitHub(archive=GOOD_ZIP)
-    runner = IngestionRunner(database, settings, github)
+    embedder = FakeEmbedder(settings.embedding_model)
+    runner = IngestionRunner(database, settings, github, embedder)
     worker = JobWorker(database, settings, runner)
     service = RepositoryService(database, settings, github, worker)
-    return System(settings, database, github, runner, worker, service)
+    return System(settings, database, github, embedder, runner, worker, service)
