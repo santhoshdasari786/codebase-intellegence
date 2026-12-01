@@ -17,7 +17,8 @@ point here; add shared rules here, not there.
   [technical plan](specs/001-codebase-intelligence-assistant/plan.md) and the
   [decision records](docs/decisions/index.md) on 2026-12-01.
 - [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T159 are done;
-  Phase 8 (quality) is next. The owner approved the analysis on 2026-12-01. They also approved
+  Phase 8 (quality) is mostly done: T163 (the owner's judging) and T164 (model comparison)
+  are open. Phase 9 is next. The owner approved the analysis on 2026-12-01. They also approved
   the answering service change (spec FR-052, ADR 0009).
 
 ## Priorities

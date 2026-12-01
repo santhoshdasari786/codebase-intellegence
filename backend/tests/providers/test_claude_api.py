@@ -295,3 +295,12 @@ async def test_rewrite_uses_structured_output(build: Build) -> None:
 async def test_a_rewrite_without_output_fails(build: Build) -> None:
     with pytest.raises(AppError):
         await build(FakeAnthropic(parsed=None)).rewrite("s", [], "q")
+
+
+async def test_haiku_gets_no_fallback_option(build: Build) -> None:
+    client = FakeAnthropic()
+
+    await collect(build(client, llm_model="claude-haiku-5-5"))
+
+    assert "fallbacks" not in client.calls[0]
+    assert "betas" not in client.calls[0]

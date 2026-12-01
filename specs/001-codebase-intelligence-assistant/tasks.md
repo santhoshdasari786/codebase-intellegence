@@ -326,18 +326,18 @@ queries, for the reason recorded in decision 0005.
 
 ## Phase 8: Quality
 
-- [ ] T160 [P] Review pytest coverage against the table in `docs/quality/testing.md` and add missing unit tests in `backend/tests/`
-- [ ] T161 [P] Review Vitest component coverage against `docs/quality/testing.md` and add missing tests in `frontend/tests/`
-- [ ] T162 Tune chunk size and `EVIDENCE_MIN_SCORE` on half the questions and report on the other half in `backend/evals/reports/` (AC-09, SC-006, SC-008)
+- [X] T160 [P] Review pytest coverage against the table in `docs/quality/testing.md` and add missing unit tests in `backend/tests/`
+- [X] T161 [P] Review Vitest component coverage against `docs/quality/testing.md` and add missing tests in `frontend/tests/`
+- [X] T162 Tune chunk size and `EVIDENCE_MIN_SCORE` on half the questions and report on the other half in `backend/evals/reports/` (AC-09, SC-006, SC-008)
 - [ ] T163 [OWNER] Judge answer correctness against the source in `backend/evals/reports/` (SC-007). Use the rubric in `docs/quality/evaluation.md`
 - [ ] T164 Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 and record the result in `docs/decisions/0001-llm-provider-and-model.md` (SC-003)
-- [ ] T165 Validate citations across the evaluation run: every selectable and saved current citation resolves; record in `backend/evals/reports/` (SC-004, AC-12)
-- [ ] T166 Run the security pass (unsafe archives, planted secrets in views, answers, logs and outbound requests, injection, hostile markdown, foreign origin) and record it in `docs/operations/security.md` (AC-03, AC-04, AC-13, AC-18)
-- [ ] T167 [P] Run `pip-audit` on the exported lock file and `npm audit`, fix critical and high findings, record the rest in `README.md` (NFR-004)
-- [ ] T168 Run Ruff lint and format check and strict Pyright in `backend/` with no unexplained ignores
-- [ ] T169 [P] Run ESLint, Prettier check and TypeScript check in `frontend/`
-- [ ] T170 Validate the production build and containers from a clean checkout with no cached data using `compose.yaml` (NFR-010)
-- [ ] T171 Check capacity with 10 repositories including one at the file limit and record timings in `docs/quality/evaluation.md` (NFR-002, NFR-001)
+- [X] T165 Validate citations across the evaluation run: every selectable and saved current citation resolves; record in `backend/evals/reports/` (SC-004, AC-12)
+- [X] T166 Run the security pass (unsafe archives, planted secrets in views, answers, logs and outbound requests, injection, hostile markdown, foreign origin) and record it in `docs/operations/security.md` (AC-03, AC-04, AC-13, AC-18)
+- [X] T167 [P] Run `pip-audit` on the exported lock file and `npm audit`, fix critical and high findings, record the rest in `README.md` (NFR-004)
+- [X] T168 Run Ruff lint and format check and strict Pyright in `backend/` with no unexplained ignores
+- [X] T169 [P] Run ESLint, Prettier check and TypeScript check in `frontend/`
+- [X] T170 Validate the production build and containers from a clean checkout with no cached data using `compose.yaml` (NFR-010)
+- [X] T171 Check capacity with 10 repositories including one at the file limit and record timings in `docs/quality/evaluation.md` (NFR-002, NFR-001)
 
 ### Validation
 

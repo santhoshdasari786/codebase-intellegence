@@ -41,8 +41,9 @@ provider choice. Keys are secrets and are never logged.
 | `PRICE_TABLE` | list prices below | US dollars per million tokens by model, for cost estimates |
 
 The default `PRICE_TABLE` is this JSON; setting the variable replaces it:
-`{"claude-opus-5-5": {"input": 4, "output": 20}, "voyage-code-4": {"input": 0.12}, "rerank-3": {"input": 0.05}}`.
-These list prices were read on 2026-11-30, may be out of date and ignore free allowances. A model without a
+`{"claude-opus-5-5": {"input": 4, "output": 20}, "claude-sonnet-5-5": {"input": 2, "output": 10}, "claude-haiku-5-5": {"input": 0.1, "output": 0.5}, "voyage-code-4": {"input": 0.12}, "rerank-3": {"input": 0.05}}`.
+These list prices were read on 2026-11-30 (Sonnet and Haiku checked against Anthropic's table
+cached 2026-11-03), may be out of date and ignore free allowances. A model without a
 price shows token usage only.
 
 ## Evidence cut-off

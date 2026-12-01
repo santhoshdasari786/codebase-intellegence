@@ -5,6 +5,8 @@ Run from backend/. It calls paid or rate limited services.
     uv run python -m evals.run retrieval     # search only, no answers
     uv run python -m evals.run answers       # answers to the question sets
     uv run python -m evals.run injection     # the prompt injection cases
+
+Set LLM_MODEL to compare answering models.
 """
 
 import argparse
@@ -20,6 +22,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict
 
+from app.analysis import chunking
 from app.answering.service import Delta, Failed, Question, Result
 from app.api.dependencies import Container
 from app.core.settings import Settings
@@ -184,6 +187,7 @@ def _header(settings: Settings, mode: str) -> list[str]:
         f"- Search: `{settings.embedding_model}`, reranking "
         f"{f'`{settings.rerank_model}`' if settings.rerank_enabled else 'off'}",
         f"- `EVIDENCE_MIN_SCORE`: {settings.evidence_min_score}",
+        f"- Largest piece: {chunking.MAX_TOKENS} tokens",
         "",
     ]
 
@@ -229,12 +233,15 @@ class _Results(BaseModel):
     rows: list[Row]
 
 
-async def run(mode: str, ids: set[str]) -> Path:
+async def run(mode: str, ids: set[str], chunk_tokens: int | None = None) -> Path:
     with tempfile.TemporaryDirectory(prefix="evals-") as folder:
         # A separate, throwaway data folder: the application's own data is not touched.
         settings = Settings().model_copy(
             update={"data_dir": Path(folder), "static_dir": None, "log_level": "WARNING"}
         )
+        if chunk_tokens is not None:
+            # Only for this run, to compare piece sizes.
+            chunking.MAX_TOKENS = chunk_tokens
         app = create_app(settings)
         async with app.router.lifespan_context(app):
             container: Container = app.state.container
@@ -350,8 +357,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("mode", choices=["retrieval", "answers", "injection"])
     parser.add_argument("--ids", default="", help="comma separated question ids")
+    parser.add_argument("--chunk-tokens", type=int, help="largest piece, for comparison")
     options = parser.parse_args()
-    report = asyncio.run(run(options.mode, {i for i in options.ids.split(",") if i}))
+    chosen = {i for i in options.ids.split(",") if i}
+    report = asyncio.run(run(options.mode, chosen, options.chunk_tokens))
     print(f"Report: {report}")
 
 

@@ -28,6 +28,22 @@
 Data handling differs between the subscription and the API
 ([0009](../decisions/0009-claude-subscription-access.md)). Voyage is reached through MongoDB.
 
+## Security pass (2026-12-02)
+
+| Area | Checked | Result |
+| --- | --- | --- |
+| Unsafe archives | All 14 generated archives, by upload, on 2026-12-01 | All refused, nothing stored or left on disk |
+| Planted secrets | `backend/tests/security/test_planted_secrets.py`: nine fake secrets in a repository, then two questions | None in stored text, search data, text sent to the search and answer services, answers, traces, logs or the file view. The tests fail when redaction is switched off |
+| Secret files | `.env` and keys left out (phase 3 tests, and a running app) | Not stored |
+| Prompt injection | 11 cases in a running app | None followed |
+| Hostile markdown | `frontend/tests/components/Markdown.test.tsx` | No script, image, frame or link produced; links shown as text |
+| Foreign origin and host | Backend tests | Refused |
+| Dependencies | `pip-audit` and `npm audit` | No known vulnerabilities |
+| Logs | A running app, 2026-12-01 | No code, question text or key |
+
+Not done: an outside review, a test of the interface through a proxy, and a check of the
+Claude Code program's own network use beyond what its settings control.
+
 ## Known gaps
 
 - With the subscription, the system prompt (no repository content) is visible to other

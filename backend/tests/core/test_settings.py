@@ -128,6 +128,9 @@ def test_default_price_table(make_settings: MakeSettings) -> None:
 
     assert prices["claude-opus-5-5"].input == Decimal("4")
     assert prices["claude-opus-5-5"].output == Decimal("20")
+    assert (prices["claude-sonnet-5-5"].input, prices["claude-sonnet-5-5"].output) == (2, 10)
+    assert prices["claude-haiku-5-5"].input == Decimal("0.10")
+    assert prices["claude-haiku-5-5"].output == Decimal("0.50")
     assert prices["voyage-code-4"].input == Decimal("0.12")
     assert prices["voyage-code-4"].output is None
     assert prices["rerank-3"].input == Decimal("0.05")

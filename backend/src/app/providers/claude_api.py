@@ -144,7 +144,9 @@ class ApiAnswerModel:
             "messages": messages,
             "output_config": {"effort": self._settings.llm_effort},
         }
-        if self._settings.llm_fallbacks_enabled:
+        # Haiku has no server-side fallback and would refuse the option.
+        supported = not self._settings.llm_model.startswith("claude-haiku")
+        if self._settings.llm_fallbacks_enabled and supported:
             values["betas"] = [FALLBACK_BETA]
             values["fallbacks"] = "default"
         return values

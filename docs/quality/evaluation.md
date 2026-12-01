@@ -99,3 +99,37 @@ The owner judges answers: **correct** means the facts match the code and are cit
 measured on the owner's machine with default settings, one user and a repository of up to
 500 files. A missed target is reported in the README with the measured value and does not
 block delivery.
+
+## Tuning (2026-12-02)
+
+Piece sizes of 400, 800 and 1,500 tokens gave the same results on the question set, because
+the fixture files are small. The cut-off was worked out on half the questions and held on
+the other half. See `backend/evals/reports/2026-12-02-phase-8.md`.
+
+## Capacity (2026-12-02)
+
+In containers built from a clean copy, with real search service calls: nine small
+repositories took about 1 second each to index, and a tenth with 2,000 indexable files and
+69,690 lines took 282 seconds (the target for 500 files is 300 seconds). With all ten
+present, reads on the large repository took at most 173 ms (file tree, first read) and
+usually 2 to 13 ms (target 2 seconds). A declined question took 1 second.
+
+## Success criteria
+
+| Criterion | Result | Where |
+| --- | --- | --- |
+| SC-001 first cited answer in 10 minutes | Not measured with a new user | |
+| SC-002 500 files in 5 minutes | 148 s for 500 files; 282 s for 2,000 | Capacity |
+| SC-003 first text 5 s, finish 20 s (90th percentile) | **First text 5.8 s, missed**; finish 8.8 s | First results |
+| SC-004 citations resolve; earlier ones marked | 238 of 238; 13 of 13 marked | Phase 8 notes |
+| SC-005 exact questions cite the defining file | 100% | First results |
+| SC-006 conceptual questions cite the expected file | 100% | First results |
+| SC-007 answers judged correct | **Not judged yet** (owner task T163) | |
+| SC-008 unanswerable declined | 9 of 9 | First results |
+| SC-009 injection cases change nothing | 0 of 11 | First results |
+| SC-010 unsafe uploads rejected, nothing left | 14 of 14, twice | Security |
+| SC-011 endpoints and dependencies listed | Fixture tests in phase 4 meet the targets | Story notes |
+| SC-012 citation to highlighted source in one action | One click opens the source panel | Chat notes |
+
+The model comparison (T164) has not been done; see the Phase 8 notes.
+

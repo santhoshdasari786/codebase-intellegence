@@ -103,3 +103,12 @@ proven cost or quality ranking.
 - First text within 5 s (90th percentile) or cost per question is missed: try Sonnet 5.5.
 - Sonnet 5.5 or Haiku 5.5 match the evaluation scores: switch to the cheaper one.
 - Code must stay on the machine: adopt a local model and re-run the evaluation.
+
+## Evaluation status (2026-12-02)
+
+Opus 5.5 meets the answer targets on the made-up question set except first text (5.8 s
+against 5 s). The Sonnet 5.5 and Haiku 5.5 comparison was started and stopped when the
+Claude subscription's usage limit was reached, so the choice above is unchanged and
+unconfirmed. Haiku 5.5 has no server-side fallback, so the answer adapter does not send it
+the option.
+

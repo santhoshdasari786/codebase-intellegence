@@ -31,6 +31,9 @@ class ModelPrice(BaseModel):
 def _default_prices() -> dict[str, ModelPrice]:
     return {
         "claude-opus-5-5": ModelPrice(input=Decimal("4"), output=Decimal("20")),
+        "claude-sonnet-5-5": ModelPrice(input=Decimal("2"), output=Decimal("10")),
+        # The price for prompts up to 100,000 tokens; questions here are far smaller.
+        "claude-haiku-5-5": ModelPrice(input=Decimal("0.10"), output=Decimal("0.50")),
         "voyage-code-4": ModelPrice(input=Decimal("0.12")),
         "rerank-3": ModelPrice(input=Decimal("0.05")),
     }

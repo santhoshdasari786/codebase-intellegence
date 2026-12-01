@@ -27,7 +27,7 @@ delivery work (phases 8 and 9) remains.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); in phase 8, T160-T162, T165-T171 are done, T163 (my judging of answers) and T164 (model comparison) are open |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
 | Build and verify | Phases 1 to 7 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
@@ -147,7 +147,11 @@ From the specification and the plan.
 - Not checked with real services: a model refusal, the output limit and the API key
   route. Unit tests cover them.
 - First text took 5.8 seconds at the 90th percentile against a 5 second target.
-- Answers have not been judged for correctness yet.
+- Answers have not been judged for correctness yet (task T163 is mine).
+- The comparison of Opus 5.5, Sonnet 5.5 and Haiku 5.5 was started and stopped when my
+  Claude subscription's usage limit was reached. It is not done (T164).
+- Piece sizes made no difference on the question set, because its files are small. The
+  default of 1,500 tokens is untested against larger files.
 - The "not enough evidence" cut-off (0.45) was chosen and measured on the same 35
   questions about made-up repositories.
 - The citation check proves where a citation points, not that the lines prove the
@@ -212,6 +216,9 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-02: I ran Phase 8. I reviewed it, including the two open tasks (my judging of
+  answers, and the model comparison that hit the usage limit) and the missed first-text
+  target, and accepted it.
 - 2026-12-01: I ran Phase 7. I reviewed it, including the scenarios not walked again,
   the screen reader gap and the large script file, and accepted it.
 - 2026-12-01: I ran Phase 6. I reviewed it, including the 0.45 cut-off and the missed
@@ -319,6 +326,9 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-02: Added Sonnet and Haiku prices for cost estimates, and stopped sending the
+  fallback option to Haiku, which does not support it. The evaluation runner can now change
+  the piece size and the model for a run.
 - 2026-12-01: Phase 6 built: search, both answering adapters, the citation check,
   saved conversations and the answer stream. Real runs showed two faults, now fixed:
   stray commas where the model listed sources, and a restart cutting an answer off
@@ -367,6 +377,12 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-02: 1017 backend and 151 frontend tests pass. Backend line and branch coverage is
+  97%. A new test plants nine fake secrets and checks that none reaches storage, the search
+  and answer services, answers, traces or logs; it fails when redaction is switched off.
+  Containers built from a clean copy with no cache took about 3 minutes. Ten repositories,
+  one with 2,000 files, indexed in 282 seconds for the large one, and reads stayed under
+  200 ms.
 - 2026-12-01: 151 frontend and 1010 backend tests pass. In a browser: no page errors, no
   unnamed controls, visible focus when tabbing, and no sideways page scrolling at 375,
   768 and 1440 pixels in light and dark.

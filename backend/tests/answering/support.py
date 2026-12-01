@@ -74,8 +74,8 @@ def error_of(events: list[AnswerStreamEvent]) -> ErrorBody:
     return last.error
 
 
-async def chat(settings: Settings, database: Database) -> Chat:
-    search = await indexed(settings, database)
+async def chat(settings: Settings, database: Database, files: dict[str, str] | None = None) -> Chat:
+    search = await indexed(settings, database, files)
     # The fake's word-overlap scores say nothing about the configured cut-off.
     search.reranker.fixed = 0.9
     model = FakeAnswerModel()

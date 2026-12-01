@@ -69,3 +69,16 @@ generated malicious archives. No third-party code or real personal data.
 Ruff, Pyright, pytest, ESLint, Prettier, TypeScript, Vitest, production build, a
 dependency scan (`pip-audit` on the exported lock file and `npm audit`), strict MkDocs
 build, and use of the running app.
+
+## Coverage review (2026-12-02)
+
+Measured on the backend with line and branch coverage: 97% of 6,094 lines. Every area in the
+table above has tests. The lowest are the Express and link resolution rules (85% and 88%,
+mostly rare syntax) and the static file server (88%). No gap was found in a rule that the
+table requires, so no tests were added for it. Frontend coverage was not measured because the
+coverage plug-in is not installed; the list above was checked against the test files by hand,
+and each item has a test. A security test for planted secrets was added.
+
+Under coverage measurement one timing test fails because the tool slows the code; it passes
+normally.
+
