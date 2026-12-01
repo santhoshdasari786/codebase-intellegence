@@ -2,31 +2,12 @@ import { useId } from 'react'
 import { Link } from 'react-router'
 import type { Repository } from '../../api/repositories'
 import { formatDateTime, plural } from '../../components/format'
-
-const STATES: Record<Repository['state'], { label: string; style: string }> = {
-  queued: { label: 'Queued', style: 'bg-accent-soft text-ink' },
-  indexing: { label: 'Indexing', style: 'bg-accent-soft text-ink' },
-  ready: { label: 'Ready', style: 'border border-success text-success' },
-  failed: { label: 'Failed', style: 'border border-danger text-danger' },
-}
-
-type Stage = NonNullable<NonNullable<Repository['latest_job']>['stage']>
-
-const STAGES: Record<Stage, string> = {
-  fetching: 'Downloading',
-  extracting: 'Unpacking',
-  discovering: 'Finding files',
-  analysing: 'Reading code',
-  chunking: 'Splitting into pieces',
-  embedding: 'Building search data',
-  publishing: 'Finishing',
-}
+import { languageList, STAGES, STATES } from './labels'
 
 function Summary({ repository }: { repository: Repository }) {
   const { state, current, latest_job: job } = repository
   if (current) {
-    const languages = Object.entries(current.languages)
-      .sort(([, a], [, b]) => b - a)
+    const languages = languageList(current.languages)
       .map(([language, count]) => `${language} ${count}`)
       .join(', ')
     return (

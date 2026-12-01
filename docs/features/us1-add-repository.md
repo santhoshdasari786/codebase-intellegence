@@ -1,46 +1,49 @@
 # US1: add a repository and see it indexed
 
-**State on 2026-12-01: in progress.** A repository can be submitted and listed. Nothing is
-fetched, unpacked or indexed yet (phase 3 onwards), so every new repository stays
-`queued`.
+**State on 2026-12-01: in progress.** A repository is fetched, unpacked, filtered,
+stripped of secrets, stored and shown as ready. Code analysis and search data are not
+built (phases 4 and 5), so symbols, endpoints and dependencies are zero, and
+repositories added now must be re-indexed after those phases.
 
-## Built (phase 2)
+## Built
 
 | Part | Behaviour |
 | --- | --- |
-| GitHub link | Only `https://github.com/{owner}/{repo}`, optional `.git`; branch or tag names are checked for form |
-| ZIP upload | Request size capped while it is read; type, entry list and limits checked before anything is stored |
-| Duplicates | Same owner, repository and ref, or same ZIP content, gives `duplicate_repository` with the existing id |
-| Names | `owner/repo[@ref]`, or the ZIP file name, which can be changed when uploading |
-| List | Newest first, paged by cursor, with state in words |
-| Screen | Add form beside the list, privacy notice, error messages by field, link to an existing duplicate |
+| GitHub link | Form checked, then repository and ref checked with GitHub before anything is stored; the commit is downloaded as ZIP without credentials |
+| ZIP upload | Size capped while read; entry list and limits checked before anything is stored |
+| Extraction | Every entry checked again while written; links never created; files private and not executable |
+| Filtering | All twelve skip reasons, nested `.gitignore` files, manifests read despite ignore rules |
+| Secrets | Secret files left out; patterns replaced without changing line numbers, before storage |
+| Jobs | One at a time, stage and file counts, stopped by delete, marked interrupted on shutdown or restart |
+| Publishing | One transaction; a failed run leaves no rows or files |
+| Screens | Add form, list that updates, overview with progress, failure with retry, summary and skipped files |
 
 ## Tests
 
-- `backend/tests/sources/`: accepted and rejected links and refs; corrupt, encrypted,
-  unsafe, clashing and over-limit archives.
-- `backend/tests/repositories/test_service.py`: storage, duplicates, names, derived
-  state, paging, nothing left after a rejected upload.
-- `backend/tests/api/test_repositories.py`: status codes, error bodies, size cap with and
-  without a declared length.
-- `frontend/tests/features/repositories/AddRepository.test.tsx`: form, errors, list.
-- Run by hand in the container: add by link, duplicate, ZIP upload, unsafe ZIP, a 101 MB
-  upload, a link to another site.
+- `backend/tests/sources/`, `ingestion/`, `jobs/`: unsafe archives, GitHub with faked
+  HTTP, every skip reason on a made-up repository with planted fake secrets, hostile text
+  for the redaction rules, failures in each stage, delete and shutdown during a job.
+- `frontend/tests/features/repositories/`: form, list, progress, failure, retry, summary.
+- Run by hand in the container on 2026-12-01: all 14 unsafe archives rejected with
+  nothing left; the made-up repository gave 19 indexed and 29 skipped files with no
+  planted secret in the database or logs; `pallets/itsdangerous` became ready in about 3
+  seconds (49 files); a missing repository and a missing branch were reported at once;
+  a failed ZIP was retried from the screen.
 
-## Not done yet
+## Acceptance criteria
 
-- AC-01 (a link and a ZIP reach ready) and AC-02 (stage shown while indexing) need the
-  ingestion work of phases 3 to 5.
-- A GitHub link is not checked against GitHub, so a missing or private repository or a
-  missing branch is accepted (ES-002, ES-021 arrive with T057).
-- "Open the existing repository" leads to the overview screen, which is not built. Offering
-  a re-index for a duplicate also comes later (ES-010).
+AC-01, AC-02, AC-03 and AC-05 are met for what is built. AC-04 holds for stored
+content and logs; nothing is shown in a source viewer or sent to an AI service yet, so
+those parts are checked later.
 
 ## Known problems
 
-- While an upload is parsed, a temporary copy sits in the system temporary folder, as
-  well as the stored copy in `DATA_DIR/uploads/`.
-- Files left by a crash during an upload are not cleaned up until startup cleanup is
-  built (T064).
-- Narrow layouts were checked at 508 pixels, the smallest the browser window allowed, not
-  at 375.
+- The pattern rules also remove harmless sample values. In `pallets/itsdangerous`, 8
+  test and documentation values such as `secret_key="..."` were replaced.
+- Adding a GitHub repository makes two API calls and its job two more, against GitHub's
+  limit of 60 an hour without sign-in.
+- While an upload is parsed, a temporary copy also sits in the system temporary folder.
+- The restart recovery is covered by unit tests, not tried by stopping a running
+  container.
+- Narrow layouts were checked at 508 pixels, not 375.
+- "Open the existing repository" opens it; offering a re-index there comes in phase 7.

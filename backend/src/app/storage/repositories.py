@@ -112,7 +112,7 @@ def _version(connection: sqlite3.Connection, version_id: int) -> VersionRecord |
     return VersionRecord.model_validate({**values, "summary": parsed})
 
 
-def _job(row: sqlite3.Row) -> JobRecord:
+def job_from_row(row: sqlite3.Row) -> JobRecord:
     values = _row_values(row)
     details = values.pop("error_details")
     parsed: object = json.loads(details) if isinstance(details, str) else {}
@@ -125,7 +125,7 @@ def latest_job(connection: sqlite3.Connection, repository_id: UUID) -> JobRecord
         "order by created_at desc, rowid desc limit 1",
         (str(repository_id),),
     ).fetchone()
-    return _job(row) if row else None
+    return job_from_row(row) if row else None
 
 
 def job_ids(connection: sqlite3.Connection, repository_id: UUID) -> list[UUID]:

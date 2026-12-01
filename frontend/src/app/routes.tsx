@@ -1,4 +1,5 @@
 import type { RouteObject } from 'react-router'
+import { RepositoryOverview } from '../features/repositories/RepositoryOverview'
 import { Layout } from './Layout'
 import { NotBuiltPage } from './pages/NotBuiltPage'
 import { NotFoundPage } from './pages/NotFoundPage'
@@ -13,7 +14,7 @@ export const routes: RouteObject[] = [
         errorElement: <RouteErrorPage />,
         children: [
           { index: true, element: <RepositoriesPage /> },
-          { path: 'repositories/:repositoryId', element: <NotBuiltPage title="Overview" /> },
+          { path: 'repositories/:repositoryId', element: <RepositoryOverview /> },
           {
             path: 'repositories/:repositoryId/chat/:conversationId?',
             element: <NotBuiltPage title="Chat" />,

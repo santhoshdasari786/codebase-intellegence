@@ -65,7 +65,7 @@ Every entry is checked before anything is written.
 | Link inside the root | Skip, reason `link` |
 | Device or other special file | Reject the upload |
 | Total size, file count or expansion ratio over limit (counted while writing) | Reject the upload |
-| Nested archive, submodule folder | Skip, not opened |
+| Nested archive, submodule folder | Skip, not opened (archives are reported as `binary`) |
 
 Entries are written by our own code to resolved paths. Nothing is executed, imported,
 built or installed.
@@ -111,7 +111,7 @@ will miss some secrets; this limit is stated in the interface and the README.
 | Private key | `-----BEGIN ... PRIVATE KEY-----` to its end line |
 | AWS access key id | `AKIA` or `ASIA` then 16 capitals or digits |
 | GitHub token | `ghp_`, `gho_`, `ghu_`, `ghs_`, `ghr_` then 36 or more characters; `github_pat_` |
-| Model service keys | `sk-ant-`, `sk-` or `pa-` then 20 or more key characters |
+| Model service keys | `sk-ant-`, `sk-` or `pa-` then 20 or more key characters; `al-` likewise when it holds a digit |
 | Slack, Google, Stripe | `xox[abprs]-...`; `AIza` then 35 characters; `sk_live_`, `rk_live_` |
 | JSON web token | Three base64url parts, the first two starting `eyJ` |
 | Password in a URL | `scheme://user:password@host` (only the password) |

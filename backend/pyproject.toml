@@ -43,8 +43,9 @@ src = ["src", "tests"]
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF", "PT"]
 
 [tool.ruff.lint.per-file-ignores]
-# Tests use assert and fixed fake credentials.
-"tests/**" = ["S101", "S105", "S106"]
+# Tests use assert and fixed fake credentials, touch small local files from async code
+# and poll for results.
+"tests/**" = ["S101", "S105", "S106", "ASYNC110", "ASYNC240"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

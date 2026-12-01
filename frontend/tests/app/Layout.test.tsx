@@ -12,9 +12,13 @@ const emptyList = { items: [], next_cursor: null }
 
 /** Answer the list normally and the system call as the test says. */
 function fakeHome(systemResponse: () => Response = () => jsonResponse(system)) {
-  fakeFetch((url) =>
-    url.startsWith('/api/v1/repositories') ? jsonResponse(emptyList) : systemResponse(),
-  )
+  fakeFetch((url) => {
+    if (url === '/api/v1/repositories') return jsonResponse(emptyList)
+    if (url.startsWith('/api/v1/repositories/')) {
+      return jsonResponse({ code: 'not_found', message: 'Not found.', trace_id: 't' }, 404)
+    }
+    return systemResponse()
+  })
 }
 
 function open(path = '/') {

@@ -2,12 +2,18 @@ import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-q
 import { useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { ApiError } from '../../api/client'
-import { deleteRepository, listRepositories, type Repository } from '../../api/repositories'
+import {
+  deleteRepository,
+  isIndexing,
+  listRepositories,
+  type Repository,
+} from '../../api/repositories'
 import { EmptyState } from '../../components/EmptyState'
 import { ErrorState } from '../../components/ErrorState'
 import { Loading } from '../../components/Loading'
 import { secondaryButton } from '../../components/styles'
 import { DeleteDialog } from './DeleteDialog'
+import { POLL_MILLISECONDS } from './labels'
 import { RepositoryCard } from './RepositoryCard'
 
 async function remove(repository: Repository): Promise<Repository> {
@@ -31,6 +37,11 @@ export function RepositoryList({ onDeleted }: { onDeleted: (id: string) => void 
     queryFn: ({ pageParam, signal }) => listRepositories(pageParam, signal),
     initialPageParam: null as string | null,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
+    // States change while something is being indexed.
+    refetchInterval: (query) =>
+      query.state.data?.pages.some((page) => page.items.some(isIndexing))
+        ? POLL_MILLISECONDS
+        : false,
   })
 
   const deletion = useMutation({

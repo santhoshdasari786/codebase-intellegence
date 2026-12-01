@@ -1,6 +1,7 @@
 # US7: re-index and delete repositories
 
-**State on 2026-12-01: in progress.** Delete is built. Re-indexing is not.
+**State on 2026-12-01: in progress.** Delete and the re-index service are built. The
+screen offers a new run only after a failure.
 
 ## Built (phase 2)
 
@@ -17,10 +18,16 @@ hidden; adding the same source again finishes the deletion first.
 - Frontend tests and a run in the browser: Cancel and Escape keep the repository and
   return focus; after deleting, focus moves to the list heading.
 
+## Added in phase 3
+
+- Delete stops a running job and waits for it before removing anything.
+- An interrupted deletion is finished at the next start.
+- `POST /repositories/{id}/reindex` and `/reindex/zip`: refused while a job runs; the
+  published version stays until the new one succeeds; a ZIP belonging to another
+  repository is refused. Tests: `backend/tests/repositories/test_reindex.py`.
+
 ## Not done yet
 
-- Re-index (FR-042), planned in phase 5.
-- Finishing interrupted deletions at startup (T062) and stopping a running job before
-  deleting (T066), planned in phase 3.
+- Re-index buttons for a ready repository and notices on earlier citations (phase 7).
 - Search tables do not exist yet; phase 5 must remove their rows explicitly.
 - AC-17 is not complete until the above is done.

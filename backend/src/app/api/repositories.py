@@ -69,3 +69,19 @@ async def get_repository(repository_id: UUID, service: Service) -> Repository:
 @router.delete("/{repository_id}", status_code=204)
 async def delete_repository(repository_id: UUID, service: Service) -> None:
     await service.delete(repository_id)
+
+
+@router.post("/{repository_id}/reindex", status_code=202)
+async def reindex_github_repository(repository_id: UUID, service: Service) -> Repository:
+    return Repository.from_detail(await service.reindex_github(repository_id))
+
+
+@router.post("/{repository_id}/reindex/zip", status_code=202, openapi_extra=_ZIP_REQUEST)
+async def reindex_zip_repository(
+    repository_id: UUID,
+    request: Request,
+    service: Service,
+    container: Annotated[Container, Depends(get_container)],
+) -> Repository:
+    async with zip_form(request, container.settings.max_zip_bytes) as form:
+        return Repository.from_detail(await service.reindex_zip(repository_id, form.file))

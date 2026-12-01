@@ -10,10 +10,10 @@ repository or a ZIP file, ask questions about the code, and get answers that cit
 files and lines. When the code does not support an answer, it says so. Python,
 TypeScript and JavaScript are parsed in depth. It runs locally for one user.
 
-So far you can add a repository by GitHub link or ZIP upload, see it in a list and
-delete it, locally or in a container. Uploads are checked for unsafe contents and
-limits. Nothing is fetched or indexed yet, so new repositories stay queued, and
-questions are not built.
+So far you can add a public GitHub repository or a ZIP file and watch it being
+indexed: it is unpacked safely, unwanted files are left out, secrets are removed and
+a summary shows languages and skipped files. You can retry a failed run and delete a
+repository. Code analysis, search and questions are not built yet.
 
 ## Status
 
@@ -24,9 +24,9 @@ questions are not built.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 and 2 of 9 done (T001-T047) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 3 of 9 done (T001-T071 and T103) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Phases 1 and 2 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
+| Build and verify | Phases 1 to 3 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
@@ -143,7 +143,10 @@ From the specification and the plan.
   to what the model sees.
 - Not checked yet: a model refusal, the API key route, and subscription calls from
   inside the container.
-- New repositories are not indexed yet. A GitHub link is only checked for its form.
+- Indexing stores files only for now. Repositories added before search is built must
+  be re-indexed later.
+- Secret removal also replaces some harmless sample values.
+- GitHub allows 60 anonymous requests an hour and each added repository uses four.
 - Layouts have not been checked at 375 pixels; the narrowest check was 508.
 - Stored code is not encrypted by the app and relies on the computer's disk
   encryption. I accepted this on 2026-12-01.
@@ -188,6 +191,9 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran Phase 3. Asked how, I chose to build the re-index routes early so
+  a failed run can be retried, and to show a repository as ready with its files before
+  analysis and search exist. I reviewed Phase 3 and accepted it.
 - 2026-12-01: I ran `implement` for Phase 2, again leaving the one checklist item
   that waits for the finished feature open. I reviewed Phase 2 and accepted it.
 - 2026-12-01: I ran `implement` for Phase 1. I let it go ahead with the one checklist
@@ -284,6 +290,8 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-01: Phase 3 backend built: GitHub download, safe extraction, filtering,
+  secret removal, one job at a time with recovery, and re-index.
 - 2026-12-01: Phase 2 backend built: GitHub link and ZIP checks, repository storage,
   duplicates, cursor paging and delete that leaves no rows or files.
 - 2026-12-01: Phase 1 backend built: settings, JSON logs with secret removal, one
@@ -296,6 +304,9 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-01: Overview screen built: stages, failure with retry, summary and skipped
+  files. Looking at it in the browser showed raw reason codes in the failure message and
+  a misaligned filter. Both are fixed.
 - 2026-12-01: Phase 2 front end built: add form, repository list and delete
   confirmation. A run in the browser showed two problems the tests had missed, lost
   keyboard focus after delete and a stale "Added" message. Both are fixed with tests.
@@ -309,6 +320,9 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 543 backend and 62 frontend tests pass. In the container all 14 unsafe
+  archives were rejected, a public repository was indexed in about 3 seconds, and no
+  planted fake secret reached the database or logs.
 - 2026-12-01: 296 backend and 45 frontend tests pass, with lint and type checks.
 - 2026-12-01: 114 backend and 22 frontend tests pass, with Ruff, strict Pyright,
   ESLint, Prettier and the TypeScript check. `pip-audit` and `npm audit` found nothing.
@@ -328,6 +342,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Updated the story notes, ingestion rules, running and security pages for
+  Phase 3.
 - 2026-12-01: Added implementation and testing notes for adding repositories and for
   delete under `docs/features/`.
 - 2026-12-01: Updated setup, running, configuration and API pages to match the Phase 1

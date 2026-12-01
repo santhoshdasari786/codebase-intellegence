@@ -28,6 +28,9 @@ SkipReason = Literal[
     "lfs_pointer",
     "link",
 ]
+FileKind = Literal["source", "test", "docs", "config", "manifest", "other"]
+FileStatus = Literal["indexed", "skipped"]
+ParseStatus = Literal["parsed", "partial", "not_parsed"]
 
 
 class _Record(BaseModel):
@@ -111,4 +114,29 @@ class RepositoryDetail(_Record):
 
 class RepositoryPage(_Record):
     items: list[RepositoryDetail]
+    next_cursor: str | None = None
+
+
+class IndexedFile(_Record):
+    """A file as stored. Skipped files keep their reason but no content."""
+
+    path: str
+    status: FileStatus
+    skip_reason: SkipReason | None = None
+    language: str | None = None
+    kind: FileKind
+    size_bytes: int
+    line_count: int | None = None
+    content: str | None = None
+    redaction_count: int = 0
+    parse_status: ParseStatus = "not_parsed"
+
+
+class SkippedFileRecord(_Record):
+    path: str
+    reason: SkipReason
+
+
+class SkippedFilePage(_Record):
+    items: list[SkippedFileRecord]
     next_cursor: str | None = None

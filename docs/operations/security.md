@@ -39,6 +39,7 @@ Data handling differs between the subscription and the API
 - The CLI adds the working folder path, which can include the machine's user name.
 - The database is not encrypted by the application; use disk encryption. The owner
   accepted this exception on 2026-12-01.
-- Pattern based redaction misses unusual secrets.
+- Pattern based redaction misses unusual secrets, and also replaces some harmless
+  sample values.
 - Prompt injection cannot be fully prevented.
 - Data already sent to outside services cannot be recalled by deleting a repository.

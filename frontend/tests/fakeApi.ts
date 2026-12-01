@@ -76,6 +76,11 @@ interface Options {
   list?: () => Response | null
   /** Replace the answer to a delete request. */
   remove?: () => Response
+  /** Replace the answer to a request for one repository. */
+  detail?: () => Response
+  /** Replace the answer to a retry. */
+  reindex?: () => Response
+  skipped?: Schemas['SkippedFile'][]
 }
 
 interface Recorded {
@@ -108,6 +113,32 @@ export function fakeApi(options: Options = {}) {
         items: stored.slice(start, end),
         next_cursor: end < stored.length ? String(end) : null,
       })
+    }
+    const [, id, action] = /^\/api\/v1\/repositories\/([^/]+)(\/.*)?$/.exec(pathname) ?? []
+    const found = stored.find((item) => item.id === id)
+    if (method === 'GET' && id !== undefined && action === undefined) {
+      if (options.detail) return options.detail()
+      return found
+        ? jsonResponse(found)
+        : jsonResponse({ code: 'not_found', message: 'Not found.', trace_id: 't' }, 404)
+    }
+    if (method === 'GET' && action === '/skipped-files') {
+      const reason = searchParams.get('reason')
+      const matching = (options.skipped ?? []).filter(
+        (item) => reason === null || item.reason === reason,
+      )
+      const start = Number(searchParams.get('cursor') ?? 0)
+      const end = start + (options.pageSize ?? 30)
+      return jsonResponse({
+        items: matching.slice(start, end),
+        next_cursor: end < matching.length ? String(end) : null,
+      })
+    }
+    if (method === 'POST' && action?.startsWith('/reindex') && found) {
+      if (options.reindex) return options.reindex()
+      const queued = { ...found, state: 'queued' as const, latest_job: repository().latest_job }
+      stored = stored.map((item) => (item.id === id ? queued : item))
+      return jsonResponse(queued, 202)
     }
     if (method === 'POST') {
       if (options.add) return options.add()

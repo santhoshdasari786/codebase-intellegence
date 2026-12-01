@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.core.settings import Settings
 from app.factory import create_app
 from archives import encrypted_zip, zip_bytes
+from fakes import FakeGitHub
 
 BASE = "/api/v1/repositories"
 URL = "https://github.com/owner/repo"
@@ -22,7 +23,8 @@ def settings(make_settings: Callable[..., Settings]) -> Settings:
 
 @pytest.fixture
 def client(settings: Settings) -> Iterator[TestClient]:
-    with TestClient(create_app(settings), base_url="http://localhost") as client:
+    app = create_app(settings, github=FakeGitHub(), run_jobs=False)
+    with TestClient(app, base_url="http://localhost") as client:
         yield client
 
 

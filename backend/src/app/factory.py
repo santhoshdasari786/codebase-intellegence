@@ -6,14 +6,17 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import repositories, system
+from app.api import explorer, repositories, system
 from app.api.dependencies import Container
 from app.api.security import install_security
 from app.api.static import install_web_app
 from app.core.errors import ErrorBody, install_error_handling
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import Settings
+from app.ingestion.runner import IngestionRunner
+from app.jobs.worker import JobWorker
 from app.repositories.service import RepositoryService
+from app.sources.github import GitHubClient, RepositoryHost
 from app.storage.database import Database
 from app.storage.migrate import migrate
 from app.system.service import SystemService
@@ -21,7 +24,14 @@ from app.system.service import SystemService
 API_PREFIX = "/api/v1"
 
 
-def create_app(settings: Settings | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None,
+    *,
+    github: RepositoryHost | None = None,
+    run_jobs: bool = True,
+) -> FastAPI:
+    """Build the app. Tests pass a stand-in for GitHub, or keep jobs from running."""
+
     settings = settings or Settings()
     configure_logging(settings.log_level, settings.secret_values())
 
@@ -29,17 +39,24 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         database = Database(settings.data_dir / "app.db")
         await asyncio.to_thread(migrate, database)
+        host = github or GitHubClient(timeout_seconds=settings.github_timeout_seconds)
+        worker = JobWorker(database, settings, IngestionRunner(database, settings, host))
+        await worker.recover()
         app.state.container = Container(
             settings=settings,
             database=database,
             system=SystemService(settings, database),
-            repositories=RepositoryService(database, settings),
+            repositories=RepositoryService(database, settings, host, worker),
         )
+        if run_jobs:
+            worker.start()
         log = get_logger(__name__)
         log.info("app.started", llm_provider=settings.llm_provider)
         try:
             yield
         finally:
+            # The running job is marked interrupted before the database closes.
+            await worker.shutdown()
             database.close()
             log.info("app.stopped")
 
@@ -59,6 +76,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_security(app, settings)
     app.include_router(system.router, prefix=API_PREFIX)
     app.include_router(repositories.router, prefix=API_PREFIX)
+    app.include_router(explorer.router, prefix=API_PREFIX)
     if settings.static_dir is not None:
         install_web_app(app, settings.static_dir)
     return app

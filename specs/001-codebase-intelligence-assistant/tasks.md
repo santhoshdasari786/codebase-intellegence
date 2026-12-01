@@ -120,38 +120,42 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 ### Tests first
 
-- [ ] T048 [P] [US1] Create fixture repositories (skip cases, planted fake secrets) and a generator for unsafe archives in `backend/tests/fixtures/` (AC-03, AC-05)
-- [ ] T049 [P] [US1] Write safe extraction tests: traversal, absolute paths, links inside and outside, special files, nested archives, bomb ratio, each limit, encrypted, corrupt, single top folder, case-colliding names, in `backend/tests/sources/test_archive.py` (AC-03, ES-004 to ES-006). Reject duplicate and case-clashing paths and strip a single top folder (FR-003)
-- [ ] T050 [P] [US1] Write GitHub source tests with faked HTTP: private, not found, missing ref, rate limit, redirect to an unexpected host, size cap, ZIP download and wrapper folder removal in `backend/tests/sources/test_github.py` (ES-002, ES-003). Cover `ref_not_found` and the 30 s timeout with 2 retries (ES-021)
-- [ ] T051 [P] [US1] Write filtering, language, file kind and encoding tests covering every skip reason in `backend/tests/ingestion/test_discovery.py` (AC-05, ES-007, ES-008). Cover nested ignore files, ignored manifests and the extension table (FR-011, FR-013)
-- [ ] T052 [P] [US1] Write redaction tests including unchanged line count and nothing in logs in `backend/tests/ingestion/test_redaction.py` (AC-04)
-- [ ] T053 [P] [US1] Write job queue tests: one running job, progress, stop on delete, restart recovery, re-index refused while active in `backend/tests/jobs/test_worker.py` (ES-009, ES-017)
-- [ ] T054 [P] [US1] Write ingestion runner tests: stage order, progress, failure and cleanup at each stage with fakes in `backend/tests/ingestion/test_runner.py` (ES-009)
-- [ ] T055 [P] [US1] Write temporary file cleanup and graceful shutdown tests: success, failure, delete, startup after interruption, job marked interrupted, database closed in `backend/tests/jobs/test_shutdown_cleanup.py` (AC-04, ES-009)
+- [X] T048 [P] [US1] Create fixture repositories (skip cases, planted fake secrets) and a generator for unsafe archives in `backend/tests/fixtures/` (AC-03, AC-05)
+- [X] T049 [P] [US1] Write safe extraction tests: traversal, absolute paths, links inside and outside, special files, nested archives, bomb ratio, each limit, encrypted, corrupt, single top folder, case-colliding names, in `backend/tests/sources/test_archive.py` (AC-03, ES-004 to ES-006). Reject duplicate and case-clashing paths and strip a single top folder (FR-003)
+- [X] T050 [P] [US1] Write GitHub source tests with faked HTTP: private, not found, missing ref, rate limit, redirect to an unexpected host, size cap, ZIP download and wrapper folder removal in `backend/tests/sources/test_github.py` (ES-002, ES-003). Cover `ref_not_found` and the 30 s timeout with 2 retries (ES-021)
+- [X] T051 [P] [US1] Write filtering, language, file kind and encoding tests covering every skip reason in `backend/tests/ingestion/test_discovery.py` (AC-05, ES-007, ES-008). Cover nested ignore files, ignored manifests and the extension table (FR-011, FR-013)
+- [X] T052 [P] [US1] Write redaction tests including unchanged line count and nothing in logs in `backend/tests/ingestion/test_redaction.py` (AC-04)
+- [X] T053 [P] [US1] Write job queue tests: one running job, progress, stop on delete, restart recovery, re-index refused while active in `backend/tests/jobs/test_worker.py` (ES-009, ES-017)
+- [X] T054 [P] [US1] Write ingestion runner tests: stage order, progress, failure and cleanup at each stage with fakes in `backend/tests/ingestion/test_runner.py` (ES-009)
+- [X] T055 [P] [US1] Write temporary file cleanup and graceful shutdown tests: success, failure, delete, startup after interruption, job marked interrupted, database closed in `backend/tests/jobs/test_shutdown_cleanup.py` (AC-04, ES-009)
 
 ### Implementation
 
-- [ ] T056 [US1] Implement extraction reusing `archive_check.py`, rechecking while writing with all limits and temporary folder cleanup in `backend/src/app/sources/archive.py` (FR-007 to FR-009)
-- [ ] T057 [US1] Implement metadata check, commit resolution and capped ZIP download with the wrapper folder removed in `backend/src/app/sources/github.py`, and call the check from create in `backend/src/app/repositories/service.py` (FR-001, FR-002, FR-005)
-- [ ] T058 [US1] Create migration `backend/src/app/storage/migrations/002_files.sql` and storage in `backend/src/app/storage/files.py` for data-model.md `file.path`, `file.language`, `file.kind`, `file.status`, `file.skip_reason`, `file.parse_status`, `file.line_count`, `file.content`, `file.redaction_count`
-- [ ] T059 [US1] Implement filtering, ignore rules, binary, generated and minified detection and manifest exceptions in `backend/src/app/ingestion/discovery.py` (FR-011, FR-012, FR-015)
-- [ ] T060 [P] [US1] Implement language and file kind detection in `backend/src/app/ingestion/languages.py` (FR-013)
-- [ ] T061 [P] [US1] Implement secret file exclusion and line-preserving redaction in `backend/src/app/ingestion/redaction.py` (FR-010)
-- [ ] T062 [US1] Implement the persisted job queue, worker, stop and startup recovery in `backend/src/app/jobs/worker.py` (NFR-003)
-- [ ] T063 [US1] Implement the staged runner with progress, limited retries, failure codes and staging cleanup in `backend/src/app/ingestion/runner.py` (FR-004, FR-016, ES-009)
-- [ ] T064 [US1] Implement upload and work folder cleanup after jobs, on delete and at startup in `backend/src/app/jobs/cleanup.py` (FR-010, FR-044)
-- [ ] T065 [US1] Implement graceful shutdown that stops the worker, marks the running job interrupted and closes the database in `backend/src/app/main.py` and `backend/src/app/jobs/worker.py` (NFR-003)
-- [ ] T066 [US1] Stop the active job before delete and start the worker with the app in `backend/src/app/repositories/service.py` and `backend/src/app/main.py` (ES-017)
-- [ ] T067 [US1] Define `SkippedFile` and its page in `backend/src/app/api/schemas/explorer.py` from the API page
-- [ ] T068 [US1] Implement the skipped files route in `backend/src/app/api/explorer.py` with tests in `backend/tests/api/test_skipped_files.py` (FR-012)
-- [ ] T069 [P] [US1] Write progress, failure, retry and summary tests in `frontend/tests/features/repositories/Progress.test.tsx`
-- [ ] T070 [US1] Build the overview screen with polling, stages, failure with retry, summary and skipped files in `frontend/src/features/repositories/RepositoryOverview.tsx` (FR-004)
+- [X] T056 [US1] Implement extraction reusing `archive_check.py`, rechecking while writing with all limits and temporary folder cleanup in `backend/src/app/sources/archive.py` (FR-007 to FR-009)
+- [X] T057 [US1] Implement metadata check, commit resolution and capped ZIP download with the wrapper folder removed in `backend/src/app/sources/github.py`, and call the check from create in `backend/src/app/repositories/service.py` (FR-001, FR-002, FR-005)
+- [X] T058 [US1] Create migration `backend/src/app/storage/migrations/002_files.sql` and storage in `backend/src/app/storage/files.py` for data-model.md `file.path`, `file.language`, `file.kind`, `file.status`, `file.skip_reason`, `file.parse_status`, `file.line_count`, `file.content`, `file.redaction_count`
+- [X] T059 [US1] Implement filtering, ignore rules, binary, generated and minified detection and manifest exceptions in `backend/src/app/ingestion/discovery.py` (FR-011, FR-012, FR-015)
+- [X] T060 [P] [US1] Implement language and file kind detection in `backend/src/app/ingestion/languages.py` (FR-013)
+- [X] T061 [P] [US1] Implement secret file exclusion and line-preserving redaction in `backend/src/app/ingestion/redaction.py` (FR-010)
+- [X] T062 [US1] Implement the persisted job queue, worker, stop and startup recovery in `backend/src/app/jobs/worker.py` (NFR-003)
+- [X] T063 [US1] Implement the staged runner with progress, limited retries, failure codes and staging cleanup in `backend/src/app/ingestion/runner.py` (FR-004, FR-016, ES-009)
+- [X] T064 [US1] Implement upload and work folder cleanup after jobs, on delete and at startup in `backend/src/app/jobs/cleanup.py` (FR-010, FR-044)
+- [X] T065 [US1] Implement graceful shutdown that stops the worker, marks the running job interrupted and closes the database in `backend/src/app/main.py` and `backend/src/app/jobs/worker.py` (NFR-003)
+- [X] T066 [US1] Stop the active job before delete and start the worker with the app in `backend/src/app/repositories/service.py` and `backend/src/app/main.py` (ES-017)
+- [X] T067 [US1] Define `SkippedFile` and its page in `backend/src/app/api/schemas/explorer.py` from the API page
+- [X] T068 [US1] Implement the skipped files route in `backend/src/app/api/explorer.py` with tests in `backend/tests/api/test_skipped_files.py` (FR-012)
+- [X] T069 [P] [US1] Write progress, failure, retry and summary tests in `frontend/tests/features/repositories/Progress.test.tsx`
+- [X] T070 [US1] Build the overview screen with polling, stages, failure with retry, summary and skipped files in `frontend/src/features/repositories/RepositoryOverview.tsx` (FR-004)
 
 ### Validation
 
-- [ ] T071 Run all checks, index one real public repository and every unsafe fixture in the running app, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-03 to AC-05, SC-010)
+- [X] T071 Run all checks, index one real public repository and every unsafe fixture in the running app, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-03 to AC-05, SC-010)
 
 **Checkpoint**: files are stored redacted; runs report success or a clear failure.
+
+Two choices by the owner on 2026-12-01: T103 (re-index routes) was built in this phase
+because retry needs it, and a run publishes the stored files before analysis and search
+exist. T091 stays open for its search checks; its switching and failure cases are tested.
 
 ---
 
@@ -216,7 +220,7 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 - [ ] T100 [US7] Implement atomic publish, old version removal and full deletion of search rows in `backend/src/app/storage/versions.py` (FR-026, FR-044). Update the ZIP source key on publish (FR-006)
 - [ ] T101 [US1] Add chunking, embedding and publishing stages with summary counts to `backend/src/app/ingestion/runner.py` (FR-005, FR-013)
 - [ ] T102 [US2] Implement rule-based suggested questions stored in the version summary in `backend/src/app/ingestion/suggestions.py` (FR-051)
-- [ ] T103 [US7] Implement GitHub and ZIP re-index routes, refused while a job runs, in `backend/src/app/repositories/service.py` and `backend/src/app/api/repositories.py` (FR-042, ES-017). Run the archive check and refuse another repository's ZIP (ES-010)
+- [X] T103 [US7] Implement GitHub and ZIP re-index routes, refused while a job runs, in `backend/src/app/repositories/service.py` and `backend/src/app/api/repositories.py` (FR-042, ES-017). Run the archive check and refuse another repository's ZIP (ES-010)
 - [ ] T104 [US3] Define explorer, endpoint, dependency and relationship models in `backend/src/app/api/schemas/explorer.py`, `endpoints.py` and `packages.py` from the API page
 - [ ] T105 [US3] Implement tree, file detail and symbol search in `backend/src/app/api/explorer.py` with paging (FR-036)
 - [ ] T106 [P] [US4] Implement the endpoints route with filters and supported frameworks in `backend/src/app/api/endpoints.py` (FR-037)

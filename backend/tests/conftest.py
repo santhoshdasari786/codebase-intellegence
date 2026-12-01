@@ -8,9 +8,11 @@ from typing import Any
 import pytest
 
 from app.core.settings import Settings
+from app.jobs.stop import NoJobs
 from app.repositories.service import RepositoryService
 from app.storage.database import Database
 from app.storage.migrate import migrate
+from fakes import FakeGitHub
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
@@ -83,4 +85,4 @@ def database(settings: Settings) -> Iterator[Database]:
 
 @pytest.fixture
 def service(database: Database, settings: Settings) -> RepositoryService:
-    return RepositoryService(database, settings)
+    return RepositoryService(database, settings, FakeGitHub(), NoJobs())
