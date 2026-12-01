@@ -63,7 +63,11 @@ Confirmation of deletion happens in the interface.
 
 ## Schemas
 
-Design notation, not application code. Response models forbid extra fields.
+Design notation, not application code. Response models forbid extra fields. The generated
+OpenAPI document names a few of them differently: the trace's parts are `PlanRecord`,
+`CandidateRecord`, `CitationCheckRecord` and `UsageRecord`, and the event data are `StartedData`,
+`StageData` and `DeltaData`. Every route above exists in the document, and every route in
+the document is above (checked on 2026-12-02).
 
 ```python
 Stage = Literal["fetching", "extracting", "discovering", "analysing",

@@ -1,8 +1,8 @@
 # Technical documentation
 
 The Codebase Intelligence Assistant answers questions about a repository and cites the
-files and lines it used. Only the foundation is built. These pages describe the design the owner accepted on
-2026-12-01.
+files and lines it used. The application is built (phases 1 to 7) and checked (phase 8). These pages describe the
+design the owner accepted on 2026-12-01 and what was built to it.
 
 | Section | Pages |
 | --- | --- |

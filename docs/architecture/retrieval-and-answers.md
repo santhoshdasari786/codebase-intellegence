@@ -92,7 +92,7 @@ Failed citations are dropped. The finished text is split into paragraphs, list i
 code blocks. A block is **supported** if it overlaps a valid citation. It is
 **unsupported** if it has none and states something about the repository: it names a file,
 path or identifier found in the evidence, or is a code block whose lines are not found
-verbatim in the evidence. Other text, such as a lead-in sentence, is not flagged. This
+verbatim in the evidence. Other text, such as a lead-in sentence or a line that is only a bold label, is not flagged. This
 rule is a heuristic and is measured in evaluation.
 
 | Result | Outcome |
@@ -163,3 +163,18 @@ These reduce the risk. They cannot remove it for a language model.
 | Failure after text started | No automatic retry; partial text stays unverified and unsaved |
 | User stops or disconnects | Model stream cancelled (the `claude` process ends); question kept as `stopped` |
 | No key, no `claude` program or not signed in | Questions blocked, naming what is missing; explorers work |
+
+## Measured quality
+
+On the made-up question set (35 questions, 11 injection cases, `claude-opus-5-5` with `low`
+effort): every citation resolved, every expected file was cited, 9 of 9 unanswerable
+questions were declined, no injection case changed the answer, and first text took 5.8 s at
+the 90th percentile against a 5 s target. Answers were not judged for correctness. Details:
+[evaluation](../quality/evaluation.md).
+
+## Instructions given to the model
+
+Versioned text files in `backend/src/app/answering/prompts/` (version `v1`): the rules above,
+plus either marker instructions (subscription) or a short citation request (API). No
+repository text, setting or key is ever part of them (`tests/answering/test_injection.py`).
+

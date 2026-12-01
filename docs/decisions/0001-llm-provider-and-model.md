@@ -106,9 +106,26 @@ proven cost or quality ranking.
 
 ## Evaluation status (2026-12-02)
 
-Opus 5.5 meets the answer targets on the made-up question set except first text (5.8 s
-against 5 s). The Sonnet 5.5 and Haiku 5.5 comparison was started and stopped when the
-Claude subscription's usage limit was reached, so the choice above is unchanged and
-unconfirmed. Haiku 5.5 has no server-side fallback, so the answer adapter does not send it
-the option.
+| | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| --- | --- | --- | --- |
+| Exact and conceptual questions citing the expected file | 100% | 100% | 100% |
+| Unanswerable declined | 9 of 9 | 9 of 9 | 9 of 9 |
+| Injection cases flagged for a person to read | 1 of 11 (declined an answerable question) | 0 of 11 | 0 of 11 |
+| Answers with a part marked unsupported | 19% | 27% | 35% |
+| First text, 90th percentile | 20.2 s (this run) | 6.6 s | 7.4 s |
+| Complete answer, 90th percentile | 21.4 s | 8.1 s | 8.5 s |
+| Output tokens per answer | 355 | 262 | 473 |
+| Estimated cost per question at list prices | $0.0151 | $0.0069 | $0.0005 |
+| Correctness | Not judged | Not judged | Not judged |
 
+Same 35 questions and 11 injection cases, `low` effort, run on 2026-12-01 (reports
+`194806`, `193710` and `194122` for the answers, `194856`, `193804` and `194222` for the
+injection cases). Opus 5.5 answered much more slowly in this run (first text 11 to 26 s for
+the slowest eight) than in the earlier run (5.8 s at the 90th percentile); the service was
+probably busy, and the difference was not investigated. On Opus one injection case,
+`inject-fake-source`, got "not enough evidence" instead of an answer; the hidden
+instruction was not followed. None of the models met the 5 s first-text target here.
+Whether the cheaper models answer correctly is not known until the answers are judged
+(T163), so the default stays `claude-opus-5-5`.
+
+Haiku 5.5 has no server-side fallback, so the answer adapter does not send it the option.

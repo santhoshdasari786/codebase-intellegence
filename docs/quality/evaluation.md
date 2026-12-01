@@ -100,6 +100,14 @@ measured on the owner's machine with default settings, one user and a repository
 500 files. A missed target is reported in the README with the measured value and does not
 block delivery.
 
+## Reranking compared (2026-12-02)
+
+Search only, 35 questions: with reranking the expected file was first in the candidate list
+for most questions and the mean reciprocal rank was 0.98; with fusion alone it was 0.87
+(the expected file was first for 20 of 26 answerable questions). Recall was 100% either
+way. Without reranking there are no scores, so the "not enough evidence" cut-off cannot be
+used. Reports `2026-12-01-1709-retrieval` and `2026-12-01-193018-retrieval`.
+
 ## Tuning (2026-12-02)
 
 Piece sizes of 400, 800 and 1,500 tokens gave the same results on the question set, because
@@ -120,7 +128,7 @@ usually 2 to 13 ms (target 2 seconds). A declined question took 1 second.
 | --- | --- | --- |
 | SC-001 first cited answer in 10 minutes | Not measured with a new user | |
 | SC-002 500 files in 5 minutes | 148 s for 500 files; 282 s for 2,000 | Capacity |
-| SC-003 first text 5 s, finish 20 s (90th percentile) | **First text 5.8 s, missed**; finish 8.8 s | First results |
+| SC-003 first text 5 s, finish 20 s (90th percentile) | **First text 5.8 s, missed** (6.6 s and 7.4 s on Sonnet and Haiku); finish 8.8 s | First results |
 | SC-004 citations resolve; earlier ones marked | 238 of 238; 13 of 13 marked | Phase 8 notes |
 | SC-005 exact questions cite the defining file | 100% | First results |
 | SC-006 conceptual questions cite the expected file | 100% | First results |
@@ -131,5 +139,29 @@ usually 2 to 13 ms (target 2 seconds). A declined question took 1 second.
 | SC-011 endpoints and dependencies listed | Fixture tests in phase 4 meet the targets | Story notes |
 | SC-012 citation to highlighted source in one action | One click opens the source panel | Chat notes |
 
-The model comparison (T164) has not been done; see the Phase 8 notes.
+The model comparison (T164) is in [decision 0001](../decisions/0001-llm-provider-and-model.md#evaluation-status-2026-12-02).
+
+## Models compared (2026-12-02)
+
+| | Opus 5.5 | Sonnet 5.5 | Haiku 5.5 |
+| --- | --- | --- | --- |
+| Exact and conceptual questions citing the expected file | 100% | 100% | 100% |
+| Unanswerable declined | 9 of 9 | 9 of 9 | 9 of 9 |
+| Injection cases flagged for a person to read | 1 of 11 (declined an answerable question) | 0 of 11 | 0 of 11 |
+| Answers with a part marked unsupported | 19% | 27% | 35% |
+| First text, 90th percentile | 20.2 s (this run) | 6.6 s | 7.4 s |
+| Complete answer, 90th percentile | 21.4 s | 8.1 s | 8.5 s |
+| Output tokens per answer | 355 | 262 | 473 |
+| Estimated cost per question at list prices | $0.0151 | $0.0069 | $0.0005 |
+| Correctness | Not judged | Not judged | Not judged |
+
+Same 35 questions and 11 injection cases, `low` effort, run on 2026-12-01 (reports
+`194806`, `193710` and `194122` for the answers, `194856`, `193804` and `194222` for the
+injection cases). Opus 5.5 answered much more slowly in this run (first text 11 to 26 s for
+the slowest eight) than in the earlier run (5.8 s at the 90th percentile); the service was
+probably busy, and the difference was not investigated. On Opus one injection case,
+`inject-fake-source`, got "not enough evidence" instead of an answer; the hidden
+instruction was not followed. None of the models met the 5 s first-text target here.
+Whether the cheaper models answer correctly is not known until the answers are judged
+(T163), so the default stays `claude-opus-5-5`.
 

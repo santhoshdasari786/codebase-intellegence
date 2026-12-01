@@ -330,7 +330,7 @@ queries, for the reason recorded in decision 0005.
 - [X] T161 [P] Review Vitest component coverage against `docs/quality/testing.md` and add missing tests in `frontend/tests/`
 - [X] T162 Tune chunk size and `EVIDENCE_MIN_SCORE` on half the questions and report on the other half in `backend/evals/reports/` (AC-09, SC-006, SC-008)
 - [ ] T163 [OWNER] Judge answer correctness against the source in `backend/evals/reports/` (SC-007). Use the rubric in `docs/quality/evaluation.md`
-- [ ] T164 Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 and record the result in `docs/decisions/0001-llm-provider-and-model.md` (SC-003)
+- [X] T164 Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 and record the result in `docs/decisions/0001-llm-provider-and-model.md` (SC-003)
 - [X] T165 Validate citations across the evaluation run: every selectable and saved current citation resolves; record in `backend/evals/reports/` (SC-004, AC-12)
 - [X] T166 Run the security pass (unsafe archives, planted secrets in views, answers, logs and outbound requests, injection, hostile markdown, foreign origin) and record it in `docs/operations/security.md` (AC-03, AC-04, AC-13, AC-18)
 - [X] T167 [P] Run `pip-audit` on the exported lock file and `npm audit`, fix critical and high findings, record the rest in `README.md` (NFR-004)
@@ -359,21 +359,21 @@ Starting one needs a constitution amendment, then a task with a checkbox.
 
 ## Phase 9: Documentation and delivery
 
-- [ ] T173 [P] Verify navigation, diagrams in the Material theme and the strict build in `mkdocs.yml`
-- [ ] T174 [P] Update the high-level design, stages and every low-level design to match the code in `docs/architecture/`
-- [ ] T175 [P] Update retrieval, prompts, guardrails and measured quality in `docs/architecture/retrieval-and-answers.md` and `docs/quality/evaluation.md`
-- [ ] T176 [P] Update decision records with measured results and any changed choice in `docs/decisions/`
-- [ ] T177 [P] Reconcile endpoints and schemas with the generated OpenAPI document in `docs/reference/api.md`, `docs/reference/data-model.md` and `docs/reference/configuration.md`
-- [ ] T178 Write setup, run, test and backup instructions, verified on a clean machine, in `docs/operations/running.md` and `README.md` (brief item a, NFR-012)
-- [ ] T179 [P] List facts and open questions on production, scaling and cloud deployment, without answering for the owner, in `docs/operations/productionisation.md` and add it to `mkdocs.yml`
+- [X] T173 [P] Verify navigation, diagrams in the Material theme and the strict build in `mkdocs.yml`
+- [X] T174 [P] Update the high-level design, stages and every low-level design to match the code in `docs/architecture/`
+- [X] T175 [P] Update retrieval, prompts, guardrails and measured quality in `docs/architecture/retrieval-and-answers.md` and `docs/quality/evaluation.md`
+- [X] T176 [P] Update decision records with measured results and any changed choice in `docs/decisions/`
+- [X] T177 [P] Reconcile endpoints and schemas with the generated OpenAPI document in `docs/reference/api.md`, `docs/reference/data-model.md` and `docs/reference/configuration.md`
+- [X] T178 Write setup, run, test and backup instructions, verified on a clean machine, in `docs/operations/running.md` and `README.md` (brief item a, NFR-012)
+- [X] T179 [P] List facts and open questions on production, scaling and cloud deployment, without answering for the owner, in `docs/operations/productionisation.md` and add it to `mkdocs.yml`
 - [ ] T180 [OWNER] Write brief items b to h in `README.md` in your own words, including productionisation (item c)
-- [ ] T181 Update summary, status, limits, skipped work and notes in `README.md` (item i is the owner's check)
-- [ ] T182 [P] Capture screenshots of each screen into `docs/assets/screenshots/` and link them from `README.md`
+- [X] T181 Update summary, status, limits, skipped work and notes in `README.md` (item i is the owner's check)
+- [X] T182 [P] Capture screenshots of each screen into `docs/assets/screenshots/` and link them from `README.md`
 - [ ] T183 [OWNER] Record a short demo video if time permits and link it from `README.md`
 
 ### Validation
 
-- [ ] T184 Check every item a to i in `assignment.md` is covered, run all checks and `mkdocs build --strict`, and report anything incomplete in `README.md`
+- [X] T184 Check every item a to i in `assignment.md` is covered, run all checks and `mkdocs build --strict`, and report anything incomplete in `README.md`
 - [ ] T185 [OWNER] Review the final submission in `README.md`, then approve commit and push
 
 ---

@@ -18,7 +18,7 @@ flowchart TB
 | --- | --- | --- |
 | `system` (health, ready, system) | Settings, storage check | 1 |
 | `repositories` | Repository service | 1, 3 |
-| `conversations`, `messages` | Conversation and question services | 2, 3 |
+| `conversations` (conversations, messages, the question stream, the trace) | Conversation and question services | 2, 3 |
 | `explorer` (files, symbols, skipped) | Read queries | 3 (skipped list in 1) |
 | `endpoints`, `packages` (dependencies and imports) | Read queries | 4 |
 

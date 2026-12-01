@@ -70,5 +70,5 @@ service was unreachable.
   Unit tests cover them.
 - Leaving the chat screen stops an answer being written.
 - Tables in answers are not formatted.
-- The comparison of three Claude models has not been done (usage limit reached).
+- The three Claude models were compared; correctness is unknown until the answers are judged.
 

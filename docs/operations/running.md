@@ -37,7 +37,30 @@ docker compose -f compose.dev.yaml up --build    # http://localhost:5173
 If port 8000 or 5173 is taken, set `APP_PORT` or `WEB_PORT`. Where the Compose plugin is
 not set up for `docker`, the standalone `docker-compose` command takes the same arguments.
 
-Back up by copying the data volume while the service is stopped.
+## Checks
+
+```bash
+cd backend && uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
+cd frontend && npm run lint && npm run typecheck && npm test -- --run && npm run build
+uvx --with mkdocs-material mkdocs build --strict      # repository root
+```
+
+## Backup and restore
+
+All data is in the volume `DATA_DIR` points to (`/data` in the container). Stop the service,
+copy the volume, start it again. Compose names the volume `<project>_data`, where the project
+is the folder name unless `-p` was given. These commands were tried on a throwaway volume:
+
+```bash
+docker-compose down
+docker run --rm -v PROJECT_data:/data:ro -v "$PWD":/backup python:3.12-slim \
+  tar czf /backup/backup.tgz -C /data .
+# restore into an empty volume
+docker run --rm -v PROJECT_data:/data -v "$PWD":/backup python:3.12-slim \
+  tar xzf /backup/backup.tgz -C /data
+```
+
+The backup holds redacted code. Keep it as private as the data.
 
 ## Without containers
 

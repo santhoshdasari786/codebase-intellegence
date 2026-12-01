@@ -15,8 +15,8 @@ are left out, secrets are removed, and symbols, endpoints, dependencies and impo
 extracted. You then ask questions in a chat. The answer appears as it is written, marked
 unverified, and its citations are checked against the files before they can be opened
 beside the chat. You can see how each answer was found, browse files, endpoints and
-dependencies, keep and rename conversations, re-index and delete. Quality, security and
-delivery work (phases 8 and 9) remains.
+dependencies, keep and rename conversations, re-index and delete. Quality checks are
+mostly done (two tasks open) and the final write-up is in progress.
 
 ## Status
 
@@ -27,7 +27,7 @@ delivery work (phases 8 and 9) remains.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); in phase 8, T160-T162, T165-T171 are done, T163 (my judging of answers) and T164 (model comparison) are open |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); phases 8 and 9 are done apart from my tasks: T163 (judging answers), T180 (my write-up), T183 (video) and T185 (final review) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
 | Build and verify | Phases 1 to 7 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
@@ -47,6 +47,11 @@ Without containers, in two terminals:
 cd backend && uv sync && uv run fastapi dev src/app/main.py
 cd frontend && npm install && npm run dev         # http://localhost:5173
 ```
+
+Checks and tests: `cd backend && uv run pytest`, `cd frontend && npm test -- --run`
+(all commands are in [AGENTS.md](AGENTS.md)). Backup, restore and the container details are
+in [running locally](docs/operations/running.md). A build from a clean copy with no cache took
+about 3 minutes on my machine; I have not tried a second machine.
 
 Docs: `uvx --with mkdocs-material mkdocs serve`.
 
@@ -148,8 +153,12 @@ From the specification and the plan.
   route. Unit tests cover them.
 - First text took 5.8 seconds at the 90th percentile against a 5 second target.
 - Answers have not been judged for correctness yet (task T163 is mine).
-- The comparison of Opus 5.5, Sonnet 5.5 and Haiku 5.5 was started and stopped when my
-  Claude subscription's usage limit was reached. It is not done (T164).
+- Opus 5.5, Sonnet 5.5 and Haiku 5.5 were compared (T164). All cited the expected files and
+  declined all 9 unanswerable questions; the cheaper two cost about half and a thirtieth as
+  much. Whether they answer correctly is not known until I judge the answers, so the default
+  is unchanged.
+- First text was slower still in the rerun (Opus 20 s at the 90th percentile, Sonnet 6.6 s,
+  Haiku 7.4 s), probably because the service was busy.
 - Piece sizes made no difference on the question set, because its files are small. The
   default of 1,500 tokens is untested against larger files.
 - The "not enough evidence" cut-off (0.45) was chosen and measured on the same 35
@@ -193,14 +202,42 @@ column is background drafted with AI help. The questions are prompts, not answer
 | --- | --- | --- | --- | --- |
 | a | Quick setup | See [Setup](#setup) | [Running](docs/operations/running.md) | Does it work on a clean machine? |
 | b | Architecture overview | Owner to write | [High-level design](docs/architecture/overview.md), [stages](docs/architecture/stages.md) | How would I explain it in one minute? |
-| c | Productionising, scaling, cloud | Owner to write | [Plan risks](specs/001-codebase-intelligence-assistant/plan.md) | What breaks first with many users? |
+| c | Productionising, scaling, cloud | Owner to write | [Facts and open questions](docs/operations/productionisation.md), [plan risks](specs/001-codebase-intelligence-assistant/plan.md) | What breaks first with many users? |
 | d | RAG/LLM approach | Owner to write | [Retrieval and answers](docs/architecture/retrieval-and-answers.md), [records](docs/decisions/index.md) | Why these models, and what did I give up? |
 | e | Key technical decisions | Owner to write | [Records](docs/decisions/index.md) | Which choices would I defend, and which am I unsure of? |
 | f | Standards followed and skipped | Owner to write | [Constitution](.specify/memory/constitution.md) | What did I skip on purpose? |
 | g | How I used AI tools | Owner to write | [Notes](#notes), [how this started](#how-this-started) | What do I always check? What do I never delegate? |
 | h | With more time | Owner to write | [Limits](#limits-and-deferred-work) | What would I do first? |
 
-Screenshots (and a video if there is time) will be added once the app runs.
+### Submission status (checked 2026-12-02 against the brief)
+
+| Item | State |
+| --- | --- |
+| Code in a repository | Committed locally, not pushed |
+| a Setup | Written; builds from a clean copy; one machine only |
+| b Architecture | Material in the docs; my own write-up not done |
+| c Productionising | Facts and questions written; my own answer not done |
+| d RAG and LLM approach | Written in [retrieval and answers](docs/architecture/retrieval-and-answers.md) and the decision records, with measured results; my own summary not done |
+| e, f, g, h | My own write-up not done |
+| i Own thoughts | Waits on b, c, e, f, g and h |
+| Screenshots | Done |
+| Video | Not recorded |
+| Open work | Judging answers (T163); success criteria SC-001 and SC-007 not measured; first text over target |
+
+## Screenshots
+
+Taken from the running app on a made-up repository (light theme, 1440 pixels wide). The
+answers are real answers from Claude.
+
+| | |
+| --- | --- |
+| ![Repositories](docs/assets/screenshots/repositories.png) Repositories and the add form | ![Overview](docs/assets/screenshots/overview.png) Overview |
+| ![Answer](docs/assets/screenshots/chat-answer.png) A checked answer with citations | ![Source](docs/assets/screenshots/chat-source.png) A citation opened beside the chat |
+| ![Trace](docs/assets/screenshots/chat-trace.png) How this was found | ![Declined](docs/assets/screenshots/chat-not-enough-evidence.png) Not enough evidence |
+| ![Files](docs/assets/screenshots/files.png) Files and symbols | ![Endpoints](docs/assets/screenshots/endpoints.png) Endpoints |
+| ![Dependencies](docs/assets/screenshots/dependencies.png) Dependencies | |
+
+A demo video is not recorded yet (it is my task, T183).
 
 ## Notes
 
@@ -216,9 +253,11 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
-- 2026-12-02: I ran Phase 8. I reviewed it, including the two open tasks (my judging of
-  answers, and the model comparison that hit the usage limit) and the missed first-text
-  target, and accepted it.
+- 2026-12-02: I ran Phase 9. I reviewed it and accepted it. My own tasks are still open: the
+  write-up of items b, c and e to h, the video, and the final review.
+- 2026-12-02: I ran Phase 8. I reviewed it, including the open task (my judging of answers)
+  and the missed first-text target, and accepted it. The model comparison first hit my
+  usage limit and was run again afterwards.
 - 2026-12-01: I ran Phase 7. I reviewed it, including the scenarios not walked again,
   the screen reader gap and the large script file, and accepted it.
 - 2026-12-01: I ran Phase 6. I reviewed it, including the 0.45 cut-off and the missed
@@ -326,6 +365,9 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-02: A bold label in an answer, such as the name of a function, was marked "not
+  supported by a source" because it named code. Labels like that are no longer flagged. The
+  screenshots showed it.
 - 2026-12-02: Added Sonnet and Haiku prices for cost estimates, and stopped sending the
   fallback option to Haiku, which does not support it. The evaluation runner can now change
   the piece size and the model for a run.
@@ -353,6 +395,7 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-02: Screenshots of every screen added to the docs and the README.
 - 2026-12-01: Phase 7 built: chat with live answers and a source panel, conversation
   history, file, endpoint and dependency screens, re-index and delete. The browser check
   found one colour pair just under the contrast target on highlighted code, and phone
@@ -417,6 +460,10 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-02: Checked the architecture, API and decision pages against the code and the
+  generated OpenAPI document, added measured results to four decision records, a page of
+  facts and open questions on productionising, backup and restore commands, and nine
+  screenshots taken from the running app. All 21 diagrams draw in the docs site.
 - 2026-12-01: Updated the story notes, the screen design and the stages page for the
   screens.
 - 2026-12-01: Added the conversation notes and the first evaluation results, and

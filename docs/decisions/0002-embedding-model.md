@@ -98,3 +98,9 @@ model means re-indexing.
 - Conceptual retrieval is below 80% on the evaluation set.
 - Code must not leave the machine.
 - Indexing misses the 5 minute target because of rate limits.
+
+## Measured results (2026-12-02)
+
+On the 35 made-up questions the expected file was among the 40 candidates for all 26
+answerable ones and in the final evidence for all 26 (`voyage-code-4`). Indexing 500 files took
+148 s and 2,000 files 282 s, mostly waiting for the service. The set is small and easy.

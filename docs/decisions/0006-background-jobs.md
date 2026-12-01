@@ -49,3 +49,9 @@ Nothing extra is deployed. A restart loses the progress of the running job.
 ## Reconsideration criteria
 
 Several users, parallel indexing, or more than one server process.
+
+## Measured results (2026-12-02)
+
+One job at a time was enough for the capacity run: a 2,000-file repository took 282 s while
+nine smaller ones were already done. Interrupted jobs are marked failed at the next start (unit tests).
+A question waiting during a container restart was marked stopped (tried).

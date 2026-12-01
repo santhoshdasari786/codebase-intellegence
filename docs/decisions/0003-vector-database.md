@@ -82,3 +82,9 @@ server process can be run.
 - Search of the largest supported repository takes over 500 ms.
 - More than one server process or user is needed.
 - Total vectors pass about 500,000.
+
+## Measured results (2026-12-02)
+
+With ten repositories, one of 2,000 files and 69,690 lines, reads took 2 to 13 ms (173 ms at
+most) and deleting that repository took about 6 s. Vector and keyword search ran inside the
+same file with no separate service.

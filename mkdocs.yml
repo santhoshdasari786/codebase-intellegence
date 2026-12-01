@@ -49,6 +49,7 @@ nav:
       - Running locally: operations/running.md
       - Security: operations/security.md
       - Observability: operations/observability.md
+      - Productionisation: operations/productionisation.md
   - Decisions:
       - Records: decisions/index.md
       - "0001 LLM": decisions/0001-llm-provider-and-model.md

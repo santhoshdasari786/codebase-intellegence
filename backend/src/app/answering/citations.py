@@ -32,6 +32,10 @@ _DEFINED = re.compile(
 )
 
 
+# A paragraph or item that is only a bold label, such as `**allowed(name)**`.
+_LABEL = re.compile(r"\s*(?:[-*+]|\d{1,3}[.)])?\s*(\*\*|__)[^\n]{1,120}?\1:?\s*")
+
+
 class _Record(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True)
 
@@ -148,6 +152,8 @@ def _states_something(block: _Block, text: str, evidence: _Evidence) -> bool:
         return False
     if block.kind == "code":
         return not evidence.quotes(content)
+    if _LABEL.fullmatch(content):
+        return False
     return evidence.named_in(content)
 
 

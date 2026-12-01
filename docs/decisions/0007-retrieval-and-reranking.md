@@ -59,3 +59,10 @@ with the evaluation set.
 
 Reranking does not improve recall or declining on the evaluation set, or adds more than
 1 s at the 90th percentile.
+
+## Measured results (2026-12-02)
+
+Reranking raised the mean reciprocal rank from 0.87 to 0.98 and provides the scores the
+evidence cut-off needs; recall was 100% either way on this set. The cut-off is 0.45 (see
+[configuration](../reference/configuration.md#evidence-cut-off)). Piece sizes of 400, 800 and
+1,500 tokens gave identical results on files this small, so that choice is untested.

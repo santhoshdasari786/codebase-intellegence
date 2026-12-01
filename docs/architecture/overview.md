@@ -1,7 +1,7 @@
 # High-level design (HLD)
 
-This is the accepted design for the finished first release. Nothing is built yet.
-[Stages](stages.md) shows how it grows.
+This is the accepted design. The application is built to it (phases 1 to 7); where the
+code differs, this page names the difference. [Stages](stages.md) shows how it grew.
 
 ## Shape
 
@@ -67,7 +67,7 @@ All under `backend/src/app/`.
 
 | Box | Packages |
 | --- | --- |
-| B | `api/`, `main.py` |
+| B | `api/`, `system/`, `explorer/`, `main.py`, `factory.py` |
 | C | `repositories/`, `jobs/` |
 | D | `sources/`, `ingestion/` |
 | E | `analysis/` |
@@ -82,21 +82,22 @@ All under `backend/src/app/`.
 - `api` calls services. Services call interfaces. Only `providers/` and `storage/` import
   vendor SDKs or SQL.
 - `analysis` is pure: text in, Pydantic models out. No network, no database.
-- Dependencies are wired once in `main.py` and passed in. No import cycles.
+- Dependencies are wired once in `factory.py` (`create_app`) and passed in; tests pass
+  fakes for the outside services. No import cycles.
 - Domain models, API schemas and database rows are separate types where they differ.
 
 ## Interfaces that tests replace
 
 | Interface | Methods | Real implementation |
 | --- | --- | --- |
-| `RepositorySource` | `fetch(spec, workdir) -> FetchedSource` | GitHub, ZIP |
-| `LanguageParser` | `parse(file) -> ParsedFile` | tree-sitter |
+| `RepositoryHost` | `resolve(source)`, `download(source, to)` | GitHub (the ZIP path reads an upload) |
+| `LanguageParser` | `parse(path, content) -> ParsedFile` | tree-sitter |
 | `Embedder` | `embed_documents(texts)`, `embed_query(text)` | Voyage |
-| `VectorIndex` | `add`, `search(version_id, vector, filters, k)`, `delete_version` | sqlite-vec |
-| `KeywordIndex` | `add`, `search(version_id, query, filters, k)`, `delete_version` | FTS5 |
-| `Reranker` | `rerank(query, pieces, k)` | Voyage, pass-through |
-| `AnswerModel` | `rewrite(question, history)`, `stream(request) -> AsyncIterator[ModelEvent]` | Claude subscription or API |
-| `JobQueue` | `enqueue`, `stop`, `status` | SQLite worker |
+| `VectorIndex` | `add`, `search(version_id, vector, filters, k)`, `delete` | sqlite-vec |
+| `KeywordIndex` | `add`, `search(version_id, query, filters, k)`, `delete` | FTS5 |
+| `Reranker` | `rerank(query, documents) -> scores` | Voyage, pass-through |
+| `AnswerModel` | `rewrite(system, history, question)`, `stream(request)` yielding text, citation marks and one end event | Claude subscription or API |
+| `JobControl` | `notify`, `stop_repository` | The in-process job worker |
 
 Every search method requires `version_id`. It is taken from the repository record on the
 server, never from the question, so isolation cannot be talked around.

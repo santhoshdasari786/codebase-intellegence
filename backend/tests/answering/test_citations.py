@@ -210,3 +210,25 @@ def test_large_answers_are_checked_quickly() -> None:
     check("`verify_password` item [S1 L1]\n\n" * 3_000 + "unterminated ```\n" * 100)
 
     assert time.monotonic() - started < 5
+
+
+@pytest.mark.parametrize(
+    "label",
+    [
+        "**verify_password(name)**",
+        "**`verify_password`:**",
+        "- **app/auth.py**",
+        "__SESSION_SECONDS__",
+    ],
+)
+def test_a_bold_label_is_a_heading_not_a_claim(label: str) -> None:
+    answer = check(f"Cited. [S1 L1]\n\n{label}\n\nIt hashes. [S1 L6]\n")
+
+    assert answer.unsupported_spans == []
+    assert answer.outcome == "answered"
+
+
+def test_bold_text_inside_a_sentence_is_still_a_claim() -> None:
+    answer = check("Cited. [S1 L1]\n\n**verify_password** hashes the password.\n")
+
+    assert answer.outcome == "partly_supported"
