@@ -1,0 +1,50 @@
+# Development: backend and Vite with the source mounted and live reload.
+# Usage: docker compose -f compose.dev.yaml up --build, then open http://localhost:5173
+# Set APP_PORT or WEB_PORT if those ports are taken.
+name: codebase-intelligence-dev
+
+services:
+  backend:
+    build: .
+    command:
+      [uvicorn, app.main:app, --host, 0.0.0.0, --port, "8000", --reload, --reload-dir, /app/src]
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATA_DIR: /data
+      STATIC_DIR: ""
+      # File change events do not cross every virtual machine mount, so poll for changes.
+      WATCHFILES_FORCE_POLLING: "true"
+      CLAUDE_BIN: /usr/local/bin/claude
+    volumes:
+      - ./backend/src:/app/src:ro
+      - data:/data
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  frontend:
+    build:
+      context: .
+      target: web-deps
+    command: [npm, run, dev, --, --host, 0.0.0.0]
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    environment:
+      API_PROXY_TARGET: http://backend:8000
+      CHOKIDAR_USEPOLLING: "true"
+    volumes:
+      - ./frontend/src:/web/src:ro
+      - ./frontend/public:/web/public:ro
+      - ./frontend/index.html:/web/index.html:ro
+      - ./frontend/vite.config.ts:/web/vite.config.ts:ro
+      - ./frontend/tsconfig.json:/web/tsconfig.json:ro
+    depends_on:
+      - backend
+    init: true
+
+volumes:
+  data:

@@ -1,0 +1,64 @@
+[project]
+name = "codebase-intelligence-backend"
+version = "0.1.0"
+description = "Codebase Intelligence Assistant API"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "anthropic>=2.15.0",
+    "claude-lite-llm==0.3.4",
+    "fastapi[standard]>=0.165.0",
+    "httpx>=0.29.0",
+    "packaging>=26.4",
+    "pathspec>=1.1.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "python-multipart>=0.0.34",
+    "sqlite-vec==0.1.9",
+    "structlog>=26.1.0",
+    "tree-sitter>=0.27.0",
+    "tree-sitter-javascript>=0.25.0",
+    "tree-sitter-python>=0.25.0",
+    "tree-sitter-typescript>=0.23.2",
+    "voyageai>=0.6.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.10,<0.11"]
+build-backend = "uv_build"
+
+[tool.uv]
+# uv-managed Python can load SQLite extensions (needed by sqlite-vec).
+python-preference = "only-managed"
+
+[tool.uv.build-backend]
+module-name = "app"
+module-root = "src"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF", "PT"]
+
+[tool.ruff.lint.per-file-ignores]
+# Tests use assert and fixed fake credentials.
+"tests/**" = ["S101", "S105", "S106"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+addopts = ["--strict-markers", "--strict-config"]
+filterwarnings = ["error"]
+
+[dependency-groups]
+dev = [
+    "pip-audit>=2.10.1",
+    "pyright>=1.1.414",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pyyaml>=6.0.4",
+    "ruff>=0.17.6",
+]

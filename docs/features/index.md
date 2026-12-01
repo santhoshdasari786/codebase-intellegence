@@ -1,8 +1,8 @@
 # Implementation and testing notes
 
 One page per user story, added when that story is first worked on. Each page records what
-was built, how it was tested, what was skipped and known problems. Nothing is built yet, so
-there are no story pages.
+was built, how it was tested, what was skipped and known problems. Only the foundation
+(phase 1) is built, which serves no story on its own, so there are no story pages yet.
 
 | Story | Page |
 | --- | --- |

@@ -56,6 +56,18 @@ method to 3 requests and 10,000 tokens a minute, far too slow for indexing a rea
 repository. Data terms are those of the MongoDB service; check them, including training
 opt-out, before indexing private code.
 
+Measured on 2026-12-01 with the owner's model API key and made-up sample code:
+
+| Check | Result |
+| --- | --- |
+| Client address | `voyageai.AsyncClient(base_url="https://ai.mongodb.com/v1")` works |
+| `voyage-code-4` | 1,024 dimensions for documents and queries; two short texts in 0.45 s |
+| `rerank-3` | Ranked the matching snippet first; 0.40 s |
+| Rate limits | 8 requests in 3.1 s, then one batch of 24 texts and 24,792 tokens in 1.2 s, all accepted, so the free trial limits above did not apply to this key |
+
+The actual limits of the account were not read. Indexing speed on a real repository is
+not measured yet.
+
 ## Python and FastAPI integration
 
 The `voyageai` async client sits behind an `Embedder` interface. Indexing sends batches

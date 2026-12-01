@@ -30,3 +30,6 @@ venv/
 .ruff_cache/
 *.tsbuildinfo
 site/
+
+# Local database and temporary files
+data/

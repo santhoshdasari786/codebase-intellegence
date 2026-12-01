@@ -10,7 +10,9 @@ repository or a ZIP file, ask questions about the code, and get answers that cit
 files and lines. When the code does not support an answer, it says so. Python,
 TypeScript and JavaScript are parsed in depth. It runs locally for one user.
 
-So far there are documents only. No application code has been written.
+So far the foundation is built: a FastAPI backend and a React front end that start
+locally or in a container, report their health and show an empty repository list.
+Adding repositories and asking questions are not built yet.
 
 ## Status
 
@@ -21,23 +23,32 @@ So far there are documents only. No application code has been written.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Generated, not started |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phase 1 of 9 done (T001-T029) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Not started |
+| Build and verify | Phase 1 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
-The application does not exist yet. Only the docs can be run, with
-[uv](https://docs.astral.sh/uv/) installed:
+You need [uv](https://docs.astral.sh/uv/), Node 24 and Docker with Compose. Copy
+`.env.example` to `.env` and add a Voyage model API key and a Claude subscription token
+(or an Anthropic API key).
 
 ```bash
-uvx --with mkdocs-material mkdocs serve           # http://127.0.0.1:8000
-uvx --with mkdocs-material mkdocs build --strict
+docker compose up --build                         # http://localhost:8000
 ```
 
-The target setup (Python through uv, Node, Docker, a Voyage model API
-key, and a Claude subscription or an Anthropic API key) is described in [running locally](docs/operations/running.md). The choices
-behind them are in the [decision records](docs/decisions/index.md).
+Without containers, in two terminals:
+
+```bash
+cd backend && uv sync && uv run fastapi dev src/app/main.py
+cd frontend && npm install && npm run dev         # http://localhost:5173
+```
+
+Docs: `uvx --with mkdocs-material mkdocs serve`.
+
+Other ports, checks and details are in [running locally](docs/operations/running.md) and
+[AGENTS.md](AGENTS.md). The choices behind the stack are in the
+[decision records](docs/decisions/index.md).
 
 ## Ways of working
 
@@ -127,6 +138,10 @@ From the specification and the plan.
 - Re-indexing rebuilds the whole repository.
 - No code changes, IDE integration or microservices.
 - Integration and end-to-end tests are deferred.
+- With the machine's Claude login instead of a token, the CLI adds the account email
+  to what the model sees.
+- Not checked yet: a model refusal, the API key route, and subscription calls from
+  inside the container.
 - Stored code is not encrypted by the app and relies on the computer's disk
   encryption. I accepted this on 2026-12-01.
 - Secret removal uses pattern rules and will miss unusual secrets.
@@ -170,6 +185,12 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran `implement` for Phase 1. I let it go ahead with the one checklist
+  item that can only be ticked once the feature exists, allowed the planned downloads,
+  and said I had checked both services' data settings before the live checks.
+- 2026-12-01: I reviewed Phase 1 and accepted it.
+- 2026-12-01: The live checks showed my account email being added to subscription
+  calls. I chose a private settings folder when a token is set.
 - 2026-12-01: claude-lite-llm 0.3.4 became available. It covers the last two points
   the app had to handle itself, and the documents now use it.
 - 2026-12-01: claude-lite-llm 0.3.3 became available and I asked for it to be applied
@@ -258,6 +279,9 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-01: Phase 1 backend built: settings, JSON logs with secret removal, one
+  error format, host and origin checks, SQLite with migrations, and health, readiness
+  and system routes.
 - 2026-11-30: I made Python 3.11+, FastAPI, Pydantic v2, pydantic-settings, uv,
   Ruff, Pyright and pytest mandatory.
 - 2026-11-29: Stack chosen. The agent filled in uv, Ruff and pytest as default
@@ -265,6 +289,9 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-01: Phase 1 front end built: layout, routes, light and dark colours,
+  loading, empty and error states, and API types generated from the backend. Checked in
+  Chrome on a wide and a narrow window.
 - 2026-11-30: I made React, TypeScript, Tailwind CSS, Vite, ESLint, Prettier,
   Vitest and React Testing Library mandatory.
 - 2026-11-29: Stack chosen. Vite, npm, ESLint, Prettier and Vitest are the
@@ -272,6 +299,9 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 114 backend and 22 frontend tests pass, with Ruff, strict Pyright,
+  ESLint, Prettier and the TypeScript check. `pip-audit` and `npm audit` found nothing.
+  Live checks of Claude and Voyage are recorded in decisions 0009 and 0002.
 - 2026-12-01: I asked for integration and end-to-end tests in the task phases,
   then chose to keep both deferred. They are listed in the tasks but not counted.
 - 2026-12-01: Playwright stays as the tool for end-to-end tests, which are still
@@ -287,6 +317,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Updated setup, running, configuration and API pages to match the Phase 1
+  code.
 - 2026-12-01: The sketches were reviewed and replaced by a high-level design,
   staged diagrams and ten low-level designs under `docs/architecture/`. The
   original images are kept.

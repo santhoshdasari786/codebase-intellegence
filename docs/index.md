@@ -1,7 +1,8 @@
 # Technical documentation
 
 The Codebase Intelligence Assistant answers questions about a repository and cites the
-files and lines it used. Nothing is built yet: these pages describe the design the owner accepted on 2026-12-01.
+files and lines it used. Only the foundation is built. These pages describe the design the owner accepted on
+2026-12-01.
 
 | Section | Pages |
 | --- | --- |

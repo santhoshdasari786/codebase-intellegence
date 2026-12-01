@@ -1,0 +1,25 @@
+"""Objects built once at startup and handed to routes."""
+
+from dataclasses import dataclass
+from typing import Annotated, cast
+
+from fastapi import Depends, Request
+
+from app.core.settings import Settings
+from app.storage.database import Database
+from app.system.service import SystemService
+
+
+@dataclass(frozen=True)
+class Container:
+    settings: Settings
+    database: Database
+    system: SystemService
+
+
+def get_container(request: Request) -> Container:
+    return cast("Container", request.app.state.container)
+
+
+def get_system_service(container: Annotated[Container, Depends(get_container)]) -> SystemService:
+    return container.system

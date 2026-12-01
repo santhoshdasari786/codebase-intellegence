@@ -6,17 +6,18 @@ point here; add shared rules here, not there.
 
 ## Current state
 
-- No application code yet. The brief is in [assignment.md](assignment.md). The
-  owner chose option 2, a Codebase Intelligence Assistant.
+- Phase 1 (foundation) is built in `backend/` and `frontend/`; no user story works
+  yet. The brief is in [assignment.md](assignment.md). The owner chose option 2, a
+  Codebase Intelligence Assistant.
 - The constitution is at version 2.0.1, approved by the owner. The
   [specification](specs/001-codebase-intelligence-assistant/spec.md) has been
   approved.
 - The owner accepted the
   [technical plan](specs/001-codebase-intelligence-assistant/plan.md) and the
   [decision records](docs/decisions/index.md) on 2026-12-01.
-- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) are generated and
-  not started. The owner approved the analysis on 2026-12-01. They also approved the
-  answering service change (spec FR-052, ADR 0009).
+- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T029 are done;
+  Phase 2 is next. The owner approved the analysis on 2026-12-01. They also approved
+  the answering service change (spec FR-052, ADR 0009).
 
 ## Priorities
 
@@ -56,9 +57,8 @@ Source and tests stay in separate directories.
 
 ## Commands
 
-Docs commands work now. Backend and frontend commands are the contract the
-scaffold must satisfy; they do not run until those folders exist. If the scaffold
-ends up differing, update this section in the same change.
+All of these were run on 2026-12-01. If one changes, update this section in the same
+change.
 
 ```bash
 # Docs (repo root)
@@ -71,7 +71,7 @@ uv run fastapi dev src/app/main.py
 uv run ruff check . && uv run ruff format --check .
 uv run pyright
 uv run pytest
-uv run pytest tests/test_file.py::test_name      # single test
+uv run pytest tests/api/test_system.py::test_health      # single test
 
 # Frontend (in frontend/)
 npm install
@@ -79,9 +79,22 @@ npm run dev
 npm run lint
 npm run typecheck                                # tsc --noEmit
 npm test -- --run
-npm test -- --run tests/File.test.tsx -t "name"  # single test
+npm test -- --run tests/app/Layout.test.tsx -t "skip link"  # single test
 npm run build
+npm run gen:api            # after a backend schema change; commit the result
+
+# Containers (repo root)
+docker compose up --build                        # http://localhost:8000
+docker compose -f compose.dev.yaml up --build    # http://localhost:5173
+
+# Dependency scan
+cd backend && uv export --no-dev --no-emit-project -o /tmp/req.txt && \
+  uv run pip-audit -r /tmp/req.txt --require-hashes --disable-pip
+cd frontend && npm audit
 ```
+
+Set `APP_PORT` or `WEB_PORT` if the container ports are taken. Where `docker compose`
+is not available, use `docker-compose`.
 
 ## SDLC with Spec Kit
 

@@ -112,6 +112,7 @@ The owner answered grouped questions about the open checklist items.
 - Answers use the owner's Claude subscription through the `claude-lite-llm` wrapper, version 0.3.4, by default; an Anthropic API key can be chosen by configuration (FR-052).
 - Wrapper 0.3.2 and later can send text while writing and can end a call, so both choices show live text and support Stop (FR-031, FR-034, SC-003).
 - With the subscription, the model marks its sources in the text and the application checks each marker (FR-030, FR-031).
+- Live checks showed the account email being added to calls. When a token is set, calls use a private settings folder so it is not; signing in through the machine's login stays possible and still adds it (FR-052).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -573,7 +574,9 @@ delete it and confirm nothing remains.
 - **FR-052**: Configuration MUST choose how answers are produced: the user's Claude
   subscription (default) or an Anthropic API key. Both MUST give the same outcomes and the
   same citation checks. Either way the model MUST have no tools, and personal settings,
-  extensions or instruction files on the machine MUST NOT affect a call.
+  extensions or instruction files on the machine MUST NOT affect a call. When a
+  subscription token is set, details of the signed-in account MUST NOT be added to a
+  call.
 
 **Resilience and guidance**
 

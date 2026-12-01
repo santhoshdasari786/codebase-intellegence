@@ -293,6 +293,7 @@ class Health(BaseModel):
 
 class Readiness(BaseModel):
     ready: bool
+    # database, vector_search, search_service, answer_service
     checks: dict[str, Literal["ok", "failed", "not_configured"]]
 
 class SystemInfo(BaseModel):
@@ -307,7 +308,9 @@ class SystemInfo(BaseModel):
 ```
 
 `Readiness` checks the database, the vector extension and that keys are configured. It
-does not call paid services.
+does not call paid services. With the subscription, answers count as
+configured when the `claude` program is found and either a token is set or this machine
+has a Claude sign-in; whether that sign-in is still valid is not checked.
 
 ## Question event stream
 
@@ -351,6 +354,8 @@ All errors use `ErrorBody`. Unexpected errors give `internal_error` and the trac
 | `model_refused` | event `error` | ES-020 |
 | `repository_changed` | event `error` | ES-022 |
 | `internal_error` | 500 | ES-018 |
+| `invalid_request` (malformed input, unsupported method) | 422, 405 | |
+| `forbidden_request` (host or origin refused) | 400, 403 | AC-18 |
 
 ES-008, ES-013 and ES-014 are normal results, reported in the summary or the message. ES-019
 during a question is reported by `search_limited` on the answer.

@@ -93,7 +93,7 @@ backend/
 ├── src/app/
 │   ├── main.py
 │   ├── api/  core/  jobs/  storage/ (migrations/)
-│   ├── repositories/  sources/  ingestion/
+│   ├── system/  repositories/  sources/  ingestion/
 │   ├── analysis/ (parsers/, endpoints/, dependencies/, chunking.py)
 │   ├── providers/  retrieval/  answering/  conversations/
 ├── tests/ (fixtures/)

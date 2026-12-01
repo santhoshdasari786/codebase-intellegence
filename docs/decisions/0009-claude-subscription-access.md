@@ -81,12 +81,54 @@ The TypeScript wrapper is not used: the browser never calls the model.
 - Containers need the Claude Code CLI installed at a pinned version and a token.
 - Two adapters to build and test.
 
-## Not yet verified
+## Measured on 2026-12-01
 
-The wrapper was read, not run. The first build tasks check: that sign-in works with the
-isolation options and that no personal instruction file or setting reaches a call; marker
-compliance; time to first text and to completion; that Stop ends the process; and which
-stop reasons appear for refusals and output limits.
+Throwaway scripts, wrapper 0.3.4, Claude Code CLI 2.1.287, `claude-opus-5-5` at low
+effort, on the owner's machine. Made-up Python sources of about 12,900 input tokens, ten
+questions, one run each. No retrieval step, so these times leave out search.
+
+| Check | Result |
+| --- | --- |
+| Sign-in with the token alone and an empty home folder | Works |
+| Time to first text (SC-003 target 5 s) | Median 1.5 s, slowest 2.4 s |
+| Time to complete (SC-003 target 20 s) | Median 5.3 s, slowest 9.1 s |
+| Markers | 46 written; none malformed or outside its source |
+| Blocks without a marker | 8 of 47: three background sentences starting "In general", one lead-in line, and four in one long answer, of which the two inspected were list items about the code |
+| Questions the sources do not answer | Both of two returned the decline word |
+| An instruction planted in a source comment | Not followed |
+| Stop | Closing the stream or cancelling the task ended the process (about 0.5 s) |
+| Follow-up rewrite with a JSON schema | Valid against the Pydantic model, 3.1 s |
+| Stop reason | `end_turn` for finished answers |
+| Output limit (`CLAUDE_CODE_MAX_OUTPUT_TOKENS` set low) | No stop reason: the wrapper raises an error whose message names the output token maximum |
+| Invalid token | `ClaudeAuthError` |
+| Files left on disk with a private config folder | None held the sample code or questions |
+| Estimated list price per call | $0.10 to $0.12, mostly cache writes of the evidence |
+
+### What reaches a call
+
+| How the call was made | Tools, MCP servers, skills | `CLAUDE.md`, `AGENTS.md` | Owner's account email |
+| --- | --- | --- | --- |
+| Token, normal home folder | None | Not loaded | **Added to the model's context** |
+| Token, empty home folder | None | Not loaded | Not added |
+| Token, private `CLAUDE_CONFIG_DIR` | None | Not loaded | Not added |
+
+The CLI also adds the working folder path, platform, model name and date to each request.
+It lists built-in agents and plugins at start; with no tools they cannot act.
+
+### Not verified
+
+- A model refusal and its stop reason: none was triggered.
+- Sign-in through the machine's login with no token, together with a private config folder
+  (a private folder is expected to hide that login).
+- The same calls from inside the container.
+- The API route: no API key is set, so citation token overhead was not measured.
+
+## Follow-ups for the answer adapter
+
+- Treat the output limit error as a shortened answer, not a failure.
+- When a token is set, point `CLAUDE_CONFIG_DIR` at a private folder under `DATA_DIR`,
+  so the account email never enters a call (chosen by the owner on 2026-12-01). With the
+  machine's login and no token, the email is still added.
 
 ## Reconsideration criteria
 

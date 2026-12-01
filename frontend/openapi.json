@@ -1,0 +1,366 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Codebase Intelligence Assistant",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/api/v1/health": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Health",
+        "operationId": "health_api_v1_health_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ready": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "Ready",
+        "operationId": "ready_api_v1_ready_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Readiness"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/system": {
+      "get": {
+        "tags": [
+          "system"
+        ],
+        "summary": "System",
+        "operationId": "system_api_v1_system_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SystemInfo"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorBody"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ErrorBody": {
+        "properties": {
+          "code": {
+            "$ref": "#/components/schemas/ErrorCode"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "details": {
+            "additionalProperties": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "object",
+            "title": "Details"
+          },
+          "trace_id": {
+            "type": "string",
+            "title": "Trace Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "trace_id"
+        ],
+        "title": "ErrorBody"
+      },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "invalid_repository_url",
+          "repository_unavailable",
+          "ref_not_found",
+          "source_fetch_failed",
+          "source_rate_limited",
+          "invalid_archive",
+          "unsafe_archive",
+          "limit_exceeded",
+          "no_indexable_files",
+          "indexing_failed",
+          "indexing_interrupted",
+          "duplicate_repository",
+          "answer_service_unavailable",
+          "search_service_unavailable",
+          "not_configured",
+          "question_invalid",
+          "invalid_retry",
+          "unknown_endpoint",
+          "repository_not_ready",
+          "not_found",
+          "job_in_progress",
+          "model_refused",
+          "repository_changed",
+          "invalid_request",
+          "forbidden_request",
+          "internal_error"
+        ],
+        "title": "ErrorCode"
+      },
+      "Health": {
+        "properties": {
+          "status": {
+            "type": "string",
+            "const": "ok",
+            "title": "Status"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status"
+        ],
+        "title": "Health"
+      },
+      "Limits": {
+        "properties": {
+          "max_zip_bytes": {
+            "type": "integer",
+            "title": "Max Zip Bytes"
+          },
+          "max_extracted_bytes": {
+            "type": "integer",
+            "title": "Max Extracted Bytes"
+          },
+          "max_archive_files": {
+            "type": "integer",
+            "title": "Max Archive Files"
+          },
+          "max_indexable_files": {
+            "type": "integer",
+            "title": "Max Indexable Files"
+          },
+          "max_file_bytes": {
+            "type": "integer",
+            "title": "Max File Bytes"
+          },
+          "max_expansion_ratio": {
+            "type": "integer",
+            "title": "Max Expansion Ratio"
+          },
+          "max_question_chars": {
+            "type": "integer",
+            "title": "Max Question Chars"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "max_zip_bytes",
+          "max_extracted_bytes",
+          "max_archive_files",
+          "max_indexable_files",
+          "max_file_bytes",
+          "max_expansion_ratio",
+          "max_question_chars"
+        ],
+        "title": "Limits"
+      },
+      "Readiness": {
+        "properties": {
+          "ready": {
+            "type": "boolean",
+            "title": "Ready"
+          },
+          "checks": {
+            "additionalProperties": {
+              "type": "string",
+              "enum": [
+                "ok",
+                "failed",
+                "not_configured"
+              ]
+            },
+            "propertyNames": {
+              "enum": [
+                "database",
+                "vector_search",
+                "search_service",
+                "answer_service"
+              ]
+            },
+            "type": "object",
+            "title": "Checks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "ready",
+          "checks"
+        ],
+        "title": "Readiness"
+      },
+      "SystemInfo": {
+        "properties": {
+          "llm_model": {
+            "type": "string",
+            "title": "Llm Model"
+          },
+          "embedding_model": {
+            "type": "string",
+            "title": "Embedding Model"
+          },
+          "sends_code_externally": {
+            "type": "boolean",
+            "title": "Sends Code Externally"
+          },
+          "questions_enabled": {
+            "type": "boolean",
+            "title": "Questions Enabled"
+          },
+          "missing_settings": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Settings"
+          },
+          "limits": {
+            "$ref": "#/components/schemas/Limits"
+          },
+          "supported_languages": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Languages"
+          },
+          "supported_frameworks": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Supported Frameworks"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "llm_model",
+          "embedding_model",
+          "sends_code_externally",
+          "questions_enabled",
+          "missing_settings",
+          "limits",
+          "supported_languages",
+          "supported_frameworks"
+        ],
+        "title": "SystemInfo"
+      }
+    }
+  }
+}

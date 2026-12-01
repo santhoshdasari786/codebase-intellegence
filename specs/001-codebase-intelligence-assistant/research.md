@@ -47,6 +47,8 @@ tree-sitter 0.27.0, React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, Vitest 5.1.2.
 ## Not verified
 
 - Retrieval and answer quality of any chosen model on our questions.
-- Token overhead and first-text latency of line-level citation documents.
+- Token overhead of line-level citation documents on the API route. First-text latency was
+  measured for the subscription route only
+  ([0009](../../docs/decisions/0009-claude-subscription-access.md)).
 - Provider limits and the Voyage opt-out on a new account.
 - Search timings used random vectors.

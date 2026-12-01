@@ -24,12 +24,14 @@ provider choice. Keys are secrets and are never logged.
 | `EVIDENCE_MAX_TOKENS` | `20000` | |
 | `HISTORY_MAX_TOKENS` | `4000` | |
 | `DATA_DIR` | `./data` | Database and temporary files |
+| `STATIC_DIR` | unset | Folder of the built web app to serve; set in the container |
 | `MAX_ZIP_BYTES` | 100 MB | |
 | `MAX_EXTRACTED_BYTES` | 500 MB | |
 | `MAX_ARCHIVE_FILES` | `10000` | |
 | `MAX_INDEXABLE_FILES` | `2000` | |
 | `MAX_FILE_BYTES` | 1 MB | |
 | `MAX_EXPANSION_RATIO` | `100` | |
+| `MAX_QUESTION_CHARS` | `2000` | May only be lowered |
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | |
 | `GITHUB_TIMEOUT_SECONDS` | `30` | 2 retries |
 | `SEARCH_TIMEOUT_SECONDS` | `30` | Embedding and reranking, 3 retries |

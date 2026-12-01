@@ -1,0 +1,24 @@
+name: codebase-intelligence
+
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:${APP_PORT:-8000}:8000"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      # These describe the container, whatever .env says.
+      DATA_DIR: /data
+      STATIC_DIR: /app/static
+      CLAUDE_BIN: /usr/local/bin/claude
+    volumes:
+      - data:/data
+    init: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+
+volumes:
+  data:

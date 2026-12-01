@@ -38,38 +38,38 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 **Purpose**: Both applications build, lint, type check, test and run. Blocks everything.
 
-- [ ] T001 Create uv project with Python 3.12, runtime and dev dependencies from the plan, and package `app` in `backend/pyproject.toml`
-- [ ] T002 Configure Ruff lint and format and strict Pyright in `backend/pyproject.toml` and `backend/pyrightconfig.json`
-- [ ] T003 [P] Scaffold Vite React app with TypeScript 5.9 in strict mode in `frontend/package.json`, `frontend/tsconfig.json` and `frontend/vite.config.ts`, proxying `/api` to port 8000
-- [ ] T004 Configure Tailwind CSS and base design tokens in `frontend/src/index.css` and `frontend/vite.config.ts`
-- [ ] T005 Configure ESLint and Prettier with `lint`, `typecheck` and format scripts in `frontend/eslint.config.js`, `frontend/.prettierrc` and `frontend/package.json`
-- [ ] T006 [P] Configure pytest with a no-network guard in `backend/tests/conftest.py`
-- [ ] T007 [P] Configure Vitest and React Testing Library with a fetch fake in `frontend/vitest.config.ts` and `frontend/tests/setup.ts`
-- [ ] T008 Write settings tests (defaults, limits, price table, missing keys, secrets hidden) in `backend/tests/core/test_settings.py` (FR-009, FR-049). Refuse an embedding model outside the supported list (FR-021)
-- [ ] T009 Implement pydantic-settings with every variable in `docs/reference/configuration.md` in `backend/src/app/core/settings.py` and `.env.example`. Include the default price table and the embedding model list
-- [ ] T010 [P] Write tests for error bodies, trace ids and log redaction in `backend/tests/core/test_errors_logging.py` (AC-19)
-- [ ] T011 Implement structured logging with trace id and secret redaction in `backend/src/app/core/logging.py` (FR-046)
-- [ ] T012 Implement `ErrorBody`, error codes from the API page and the central handler in `backend/src/app/core/errors.py` (ES-018)
-- [ ] T013 Write tests for host and origin rejection and security headers in `backend/tests/api/test_security_middleware.py` (AC-18)
-- [ ] T014 Implement allowed-host and origin checks, content security policy and no cross-origin access in `backend/src/app/api/security.py` (FR-045)
-- [ ] T015 Write tests for connection setup and migration ordering in `backend/tests/storage/test_database.py`
-- [ ] T016 Implement SQLite connection factory (WAL, foreign keys, sqlite-vec, thread pool) and numbered SQL migration runner in `backend/src/app/storage/database.py` and `backend/src/app/storage/migrate.py`
-- [ ] T017 Define `Health`, `Readiness`, `SystemInfo` and `Limits` in `backend/src/app/api/schemas/system.py` from the API page
-- [ ] T018 Write tests for `/health`, `/ready` and `/system` including each failed check and no external call in `backend/tests/api/test_system.py` (AC-19)
-- [ ] T019 Implement the FastAPI app, dependency wiring, system routes and static file serving in `backend/src/app/main.py` and `backend/src/app/api/system.py` (FR-047)
-- [ ] T020 Write tests for layout, routing and loading and error states in `frontend/tests/app/Layout.test.tsx`
-- [ ] T021 Implement layout, routes, query client and shared loading, empty and error components in `frontend/src/app/` and `frontend/src/components/`
-- [ ] T022 Write API client tests (typed errors, error bodies, aborts) in `frontend/tests/api/client.test.ts`
-- [ ] T023 Add type generation from OpenAPI and a typed API client in `frontend/src/api/client.ts` and `frontend/package.json`
-- [ ] T024 Create the two-stage image with the Claude Code CLI at a pinned version, non-root, one server process, port published on 127.0.0.1 with a data volume in `Dockerfile`, `compose.yaml` and `.dockerignore` (NFR-010, FR-052)
-- [ ] T025 Add the development compose file with live reload and ports on 127.0.0.1 in `compose.dev.yaml` (NFR-010)
-- [ ] T026 [OWNER] Put the Voyage model API key and either a Claude subscription token or an Anthropic API key in `.env`, and check both services' data settings
-- [ ] T027 With throwaway scripts, check subscription sign-in and isolation, marker compliance, time to first text and completion, that stop ends the process, reported stop reasons, Voyage rate limits and client base URL, and API citation token overhead if a key exists; record results in `docs/decisions/0009-claude-subscription-access.md` and `docs/decisions/0002-embedding-model.md` (SC-002, SC-003, FR-052)
+- [X] T001 Create uv project with Python 3.12, runtime and dev dependencies from the plan, and package `app` in `backend/pyproject.toml`
+- [X] T002 Configure Ruff lint and format and strict Pyright in `backend/pyproject.toml` and `backend/pyrightconfig.json`
+- [X] T003 [P] Scaffold Vite React app with TypeScript 5.9 in strict mode in `frontend/package.json`, `frontend/tsconfig.json` and `frontend/vite.config.ts`, proxying `/api` to port 8000
+- [X] T004 Configure Tailwind CSS and base design tokens in `frontend/src/index.css` and `frontend/vite.config.ts`
+- [X] T005 Configure ESLint and Prettier with `lint`, `typecheck` and format scripts in `frontend/eslint.config.js`, `frontend/.prettierrc` and `frontend/package.json`
+- [X] T006 [P] Configure pytest with a no-network guard in `backend/tests/conftest.py`
+- [X] T007 [P] Configure Vitest and React Testing Library with a fetch fake in `frontend/vitest.config.ts` and `frontend/tests/setup.ts`
+- [X] T008 Write settings tests (defaults, limits, price table, missing keys, secrets hidden) in `backend/tests/core/test_settings.py` (FR-009, FR-049). Refuse an embedding model outside the supported list (FR-021)
+- [X] T009 Implement pydantic-settings with every variable in `docs/reference/configuration.md` in `backend/src/app/core/settings.py` and `.env.example`. Include the default price table and the embedding model list
+- [X] T010 [P] Write tests for error bodies, trace ids and log redaction in `backend/tests/core/test_errors_logging.py` (AC-19)
+- [X] T011 Implement structured logging with trace id and secret redaction in `backend/src/app/core/logging.py` (FR-046)
+- [X] T012 Implement `ErrorBody`, error codes from the API page and the central handler in `backend/src/app/core/errors.py` (ES-018)
+- [X] T013 Write tests for host and origin rejection and security headers in `backend/tests/api/test_security_middleware.py` (AC-18)
+- [X] T014 Implement allowed-host and origin checks, content security policy and no cross-origin access in `backend/src/app/api/security.py` (FR-045)
+- [X] T015 Write tests for connection setup and migration ordering in `backend/tests/storage/test_database.py`
+- [X] T016 Implement SQLite connection factory (WAL, foreign keys, sqlite-vec, thread pool) and numbered SQL migration runner in `backend/src/app/storage/database.py` and `backend/src/app/storage/migrate.py`
+- [X] T017 Define `Health`, `Readiness`, `SystemInfo` and `Limits` in `backend/src/app/api/schemas/system.py` from the API page
+- [X] T018 Write tests for `/health`, `/ready` and `/system` including each failed check and no external call in `backend/tests/api/test_system.py` (AC-19)
+- [X] T019 Implement the FastAPI app, dependency wiring, system routes and static file serving in `backend/src/app/main.py` and `backend/src/app/api/system.py` (FR-047)
+- [X] T020 Write tests for layout, routing and loading and error states in `frontend/tests/app/Layout.test.tsx`
+- [X] T021 Implement layout, routes, query client and shared loading, empty and error components in `frontend/src/app/` and `frontend/src/components/`
+- [X] T022 Write API client tests (typed errors, error bodies, aborts) in `frontend/tests/api/client.test.ts`
+- [X] T023 Add type generation from OpenAPI and a typed API client in `frontend/src/api/client.ts` and `frontend/package.json`
+- [X] T024 Create the two-stage image with the Claude Code CLI at a pinned version, non-root, one server process, port published on 127.0.0.1 with a data volume in `Dockerfile`, `compose.yaml` and `.dockerignore` (NFR-010, FR-052)
+- [X] T025 Add the development compose file with live reload and ports on 127.0.0.1 in `compose.dev.yaml` (NFR-010)
+- [X] T026 [OWNER] Put the Voyage model API key and either a Claude subscription token or an Anthropic API key in `.env`, and check both services' data settings
+- [X] T027 With throwaway scripts, check subscription sign-in and isolation, marker compliance, time to first text and completion, that stop ends the process, reported stop reasons, Voyage rate limits and client base URL, and API citation token overhead if a key exists; record results in `docs/decisions/0009-claude-subscription-access.md` and `docs/decisions/0002-embedding-model.md` (SC-002, SC-003, FR-052)
 
 ### Validation
 
-- [ ] T028 Run every backend and frontend command in `AGENTS.md`, then `docker compose up --build` and `docker compose -f compose.dev.yaml up`; record results and correct commands in `AGENTS.md`
-- [ ] T029 Run the `speckit-docs-update` skill for Phase 1, updating `README.md` and `docs/operations/running.md`
+- [X] T028 Run every backend and frontend command in `AGENTS.md`, then `docker compose up --build` and `docker compose -f compose.dev.yaml up`; record results and correct commands in `AGENTS.md`
+- [X] T029 Run the `speckit-docs-update` skill for Phase 1, updating `README.md` and `docs/operations/running.md`
 
 **Checkpoint**: empty application runs locally and in a container; all checks pass.
 
@@ -244,7 +244,7 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 - [ ] T112 [P] [US2] Write context budget, merging, history, line map and facts-as-evidence tests in `backend/tests/answering/test_context.py` (AC-11). Cover the history-trimmed flag
 - [ ] T113 [P] [US2] Write citation mapping and outcome tests for every row of the check table, invalid ranges and stale versions in `backend/tests/answering/test_citations.py` (AC-12, ES-014). Cover General note paragraphs with and without repository names (FR-029)
 - [ ] T114 [P] [US2] Write API adapter tests with a faked client: streaming, citations, usage, refusal, retries, missing key in `backend/tests/providers/test_claude_api.py` (ES-011, ES-012, AC-24)
-- [ ] T115 [P] [US2] Write subscription adapter tests with a faked process: isolation options, both API key variables absent from the call, effort, empty working folder, streaming, structured rewrite, successful answers containing "unauthorized" or "session limit", sign-in and limit errors, first text and total timeouts, stop ending the process, a stream with no final result, missing program in `backend/tests/providers/test_claude_subscription.py` (FR-052, AC-24, ES-011, ES-012)
+- [ ] T115 [P] [US2] Write subscription adapter tests with a faked process: isolation options, private settings folder when a token is set, the output limit error reported as a shortened answer, both API key variables absent from the call, effort, empty working folder, streaming, structured rewrite, successful answers containing "unauthorized" or "session limit", sign-in and limit errors, first text and total timeouts, stop ending the process, a stream with no final result, missing program in `backend/tests/providers/test_claude_subscription.py` (FR-052, AC-24, ES-011, ES-012)
 - [ ] T116 [P] [US2] Write marker parser tests: valid, malformed, unknown source, out-of-range, in-code and split-across-chunk markers in `backend/tests/answering/test_markers.py` (FR-030, FR-031, AC-12)
 - [ ] T117 [P] [US2] Write prompt injection tests: evidence only in documents, no tools, instructions not revealed in `backend/tests/answering/test_injection.py` (AC-13)
 - [ ] T118 [P] [US6] Write conversation, rename, saving, stop, retry, concurrent answer, trace and cost tests in `backend/tests/conversations/test_service.py` (AC-16, AC-20, AC-21)
@@ -256,7 +256,7 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 ### Implementation
 
 - [ ] T123 [US2] Define `AnswerModel`, its Pydantic events and provider selection in `backend/src/app/providers/llm.py` (FR-052)
-- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling in decision 0009, pinning `claude-lite-llm==0.3.4` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
+- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling and follow-ups in decision 0009, pinning `claude-lite-llm==0.3.4` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
 - [ ] T125 [US2] Implement the streaming marker parser in `backend/src/app/answering/markers.py` (FR-030, FR-031)
 - [ ] T126 [P] [US2] Implement the API adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/claude_api.py` (FR-052)
 - [ ] T127 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)
