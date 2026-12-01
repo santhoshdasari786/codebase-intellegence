@@ -63,7 +63,8 @@ class Settings(BaseSettings):
     rerank_enabled: bool = True
     rerank_model: str = "rerank-3"
 
-    evidence_min_score: float | None = None
+    # Chosen from the trial runs in evals/reports; it suits rerank-3. 0 means no cut-off.
+    evidence_min_score: float | None = 0.45
     evidence_max_pieces: int = Field(default=12, gt=0)
     evidence_max_tokens: int = Field(default=20_000, gt=0)
     history_max_tokens: int = Field(default=4_000, gt=0)

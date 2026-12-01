@@ -1,5 +1,7 @@
 {
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "evals"],
+  "exclude": ["evals/repositories", "**/__pycache__"],
+  "extraPaths": ["."],
   "typeCheckingMode": "strict",
   "pythonVersion": "3.12",
   "venvPath": ".",

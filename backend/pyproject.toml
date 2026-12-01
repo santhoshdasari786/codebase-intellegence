@@ -37,7 +37,9 @@ module-root = "src"
 [tool.ruff]
 line-length = 100
 target-version = "py312"
-src = ["src", "tests"]
+src = ["src", "tests", "."]
+# Repositories the evaluation asks about. They are data, not part of this project.
+extend-exclude = ["evals/repositories"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF", "PT"]
@@ -49,6 +51,8 @@ select = ["E", "F", "W", "I", "B", "UP", "S", "ASYNC", "SIM", "RUF", "PT"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The evaluation scripts are tested too.
+pythonpath = ["."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = ["--strict-markers", "--strict-config"]

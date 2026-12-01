@@ -5,6 +5,8 @@ from typing import Annotated, cast
 
 from fastapi import Depends, Request
 
+from app.answering.service import QuestionService
+from app.conversations.service import ConversationService
 from app.core.settings import Settings
 from app.explorer.service import ExplorerService
 from app.repositories.service import RepositoryService
@@ -19,6 +21,8 @@ class Container:
     system: SystemService
     repositories: RepositoryService
     explorer: ExplorerService
+    conversations: ConversationService
+    questions: QuestionService
 
 
 def get_container(request: Request) -> Container:
@@ -39,3 +43,15 @@ def get_explorer_service(
     container: Annotated[Container, Depends(get_container)],
 ) -> ExplorerService:
     return container.explorer
+
+
+def get_conversation_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> ConversationService:
+    return container.conversations
+
+
+def get_question_service(
+    container: Annotated[Container, Depends(get_container)],
+) -> QuestionService:
+    return container.questions

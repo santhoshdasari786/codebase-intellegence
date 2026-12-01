@@ -327,7 +327,12 @@ connection stops the answer.
 | `result` | `Message` | Checked answer; replaces the streamed text |
 | `error` | `ErrorBody` | Question kept; partial text is not saved |
 
-Exactly one `result` or `error` ends a stream.
+Exactly one `result` or `error` ends a stream. When the server is told to stop, open
+streams end with `answer_service_unavailable`.
+
+`retry_of` names a stopped or failed question in the same conversation. The saved question
+is asked again and the sent `content` must be valid but is not used. A second question
+while an answer is being written gets `409 invalid_request`.
 
 ## Errors
 

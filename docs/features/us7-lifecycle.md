@@ -33,7 +33,12 @@ hidden; adding the same source again finishes the deletion first.
 - Delete removes search rows, and deleted code is overwritten on disk. Deleting a
   repository at the 2,000-file limit took about 6 seconds.
 
+## Added in phase 6
+
+- Deleting a repository removes its conversations and ends an answer being written.
+- A re-index marks earlier citations stale; their saved excerpt is kept.
+
 ## Not done yet
 
 - Re-index buttons for a ready repository and notices on earlier citations (phase 7).
-- AC-17 is complete for the backend only; marking old citations needs answers.
+- AC-17 is complete for the backend only.

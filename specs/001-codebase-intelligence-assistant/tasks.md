@@ -245,51 +245,51 @@ queries, for the reason recorded in decision 0005.
 
 ### Tests first
 
-- [ ] T109 [P] [US2] Write search plan tests: identifiers, intent, follow-up rewrite and its failure in `backend/tests/retrieval/test_planner.py` (AC-11)
-- [ ] T110 [P] [US2] Write exact, keyword, vector, fusion, filter precedence, endpoint context and isolation tests in `backend/tests/retrieval/test_hybrid.py` (AC-09, AC-10)
-- [ ] T111 [P] [US2] Write rerank, kept exact definitions, evidence gate and limited search tests in `backend/tests/retrieval/test_rerank_gate.py` (AC-12, AC-22). Cover an embedding model mismatch and search timeouts (FR-021, NFR-003)
-- [ ] T112 [P] [US2] Write context budget, merging, history, line map and facts-as-evidence tests in `backend/tests/answering/test_context.py` (AC-11). Cover the history-trimmed flag
-- [ ] T113 [P] [US2] Write citation mapping and outcome tests for every row of the check table, invalid ranges and stale versions in `backend/tests/answering/test_citations.py` (AC-12, ES-014). Cover General note paragraphs with and without repository names (FR-029)
-- [ ] T114 [P] [US2] Write API adapter tests with a faked client: streaming, citations, usage, refusal, retries, missing key in `backend/tests/providers/test_claude_api.py` (ES-011, ES-012, AC-24)
-- [ ] T115 [P] [US2] Write subscription adapter tests with a faked process: isolation options, private settings folder when a token is set, the output limit error reported as a shortened answer, both API key variables absent from the call, effort, empty working folder, streaming, structured rewrite, successful answers containing "unauthorized" or "session limit", sign-in and limit errors, first text and total timeouts, stop ending the process, a stream with no final result, missing program in `backend/tests/providers/test_claude_subscription.py` (FR-052, AC-24, ES-011, ES-012)
-- [ ] T116 [P] [US2] Write marker parser tests: valid, malformed, unknown source, out-of-range, in-code and split-across-chunk markers in `backend/tests/answering/test_markers.py` (FR-030, FR-031, AC-12)
-- [ ] T117 [P] [US2] Write prompt injection tests: evidence only in documents, no tools, instructions not revealed in `backend/tests/answering/test_injection.py` (AC-13)
-- [ ] T118 [P] [US6] Write conversation, rename, saving, stop, retry, concurrent answer, trace and cost tests in `backend/tests/conversations/test_service.py` (AC-16, AC-20, AC-21)
-- [ ] T119 [P] [US2] Write API tests for conversation routes, message paging, event order, invalid retry, unknown endpoint, errors and trace in `backend/tests/api/test_conversations.py` (AC-14). Cover the page limit maximum of 100 and access across repositories (FR-026)
-- [ ] T120 [P] [US2] Write question service tests: stages, weak evidence skips the model, stop, retry, provider failures and shutdown of open streams in `backend/tests/answering/test_service.py` (AC-12, AC-14, AC-22). Cover deletion and version change during an answer, declined answers and timeouts (ES-020, ES-022)
-- [ ] T121 [P] Write evaluation scoring tests for each metric on known inputs in `backend/tests/evals/test_scoring.py` (NFR-009)
-- [ ] T122 [P] [US7] Write startup recovery tests: pending questions become stopped and marked repositories are deleted in `backend/tests/jobs/test_startup_recovery.py` (FR-044)
+- [X] T109 [P] [US2] Write search plan tests: identifiers, intent, follow-up rewrite and its failure in `backend/tests/retrieval/test_planner.py` (AC-11)
+- [X] T110 [P] [US2] Write exact, keyword, vector, fusion, filter precedence, endpoint context and isolation tests in `backend/tests/retrieval/test_hybrid.py` (AC-09, AC-10)
+- [X] T111 [P] [US2] Write rerank, kept exact definitions, evidence gate and limited search tests in `backend/tests/retrieval/test_rerank_gate.py` (AC-12, AC-22). Cover an embedding model mismatch and search timeouts (FR-021, NFR-003)
+- [X] T112 [P] [US2] Write context budget, merging, history, line map and facts-as-evidence tests in `backend/tests/answering/test_context.py` (AC-11). Cover the history-trimmed flag
+- [X] T113 [P] [US2] Write citation mapping and outcome tests for every row of the check table, invalid ranges and stale versions in `backend/tests/answering/test_citations.py` (AC-12, ES-014). Cover General note paragraphs with and without repository names (FR-029)
+- [X] T114 [P] [US2] Write API adapter tests with a faked client: streaming, citations, usage, refusal, retries, missing key in `backend/tests/providers/test_claude_api.py` (ES-011, ES-012, AC-24)
+- [X] T115 [P] [US2] Write subscription adapter tests with a faked process: isolation options, private settings folder when a token is set, the output limit error reported as a shortened answer, both API key variables absent from the call, effort, empty working folder, streaming, structured rewrite, successful answers containing "unauthorized" or "session limit", sign-in and limit errors, first text and total timeouts, stop ending the process, a stream with no final result, missing program in `backend/tests/providers/test_claude_subscription.py` (FR-052, AC-24, ES-011, ES-012)
+- [X] T116 [P] [US2] Write marker parser tests: valid, malformed, unknown source, out-of-range, in-code and split-across-chunk markers in `backend/tests/answering/test_markers.py` (FR-030, FR-031, AC-12)
+- [X] T117 [P] [US2] Write prompt injection tests: evidence only in documents, no tools, instructions not revealed in `backend/tests/answering/test_injection.py` (AC-13)
+- [X] T118 [P] [US6] Write conversation, rename, saving, stop, retry, concurrent answer, trace and cost tests in `backend/tests/conversations/test_service.py` (AC-16, AC-20, AC-21)
+- [X] T119 [P] [US2] Write API tests for conversation routes, message paging, event order, invalid retry, unknown endpoint, errors and trace in `backend/tests/api/test_conversations.py` (AC-14). Cover the page limit maximum of 100 and access across repositories (FR-026)
+- [X] T120 [P] [US2] Write question service tests: stages, weak evidence skips the model, stop, retry, provider failures and shutdown of open streams in `backend/tests/answering/test_service.py` (AC-12, AC-14, AC-22). Cover deletion and version change during an answer, declined answers and timeouts (ES-020, ES-022)
+- [X] T121 [P] Write evaluation scoring tests for each metric on known inputs in `backend/tests/evals/test_scoring.py` (NFR-009)
+- [X] T122 [P] [US7] Write startup recovery tests: pending questions become stopped and marked repositories are deleted in `backend/tests/jobs/test_startup_recovery.py` (FR-044)
 
 ### Implementation
 
-- [ ] T123 [US2] Define `AnswerModel`, its Pydantic events and provider selection in `backend/src/app/providers/llm.py` (FR-052)
-- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling and follow-ups in decision 0009, pinning `claude-lite-llm==0.3.4` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
-- [ ] T125 [US2] Implement the streaming marker parser in `backend/src/app/answering/markers.py` (FR-030, FR-031)
-- [ ] T126 [P] [US2] Implement the API adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/claude_api.py` (FR-052)
-- [ ] T127 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)
-- [ ] T128 [P] [US2] Implement exact and keyword retrieval in `backend/src/app/retrieval/keyword.py` (FR-022)
-- [ ] T129 [P] [US2] Implement vector retrieval in `backend/src/app/retrieval/semantic.py` (FR-023)
-- [ ] T130 [US2] Implement rank fusion, metadata filters, server-set version and endpoint, dependency and import facts and the chosen endpoint's source in `backend/src/app/retrieval/hybrid.py` (FR-024 to FR-027)
-- [ ] T131 [US2] Implement `Reranker` (Voyage and pass-through), evidence gate, closest files, rule-based tips and limited search in `backend/src/app/retrieval/rerank.py` (FR-032, FR-050, ES-013)
-- [ ] T132 [US2] Implement context construction and versioned prompts in `backend/src/app/answering/context.py` and `backend/src/app/answering/prompts/` (FR-029, FR-033, NFR-011)
-- [ ] T133 [US2] Implement the pure citation checker and outcomes in `backend/src/app/answering/citations.py` (FR-030, FR-031)
-- [ ] T134 [US2] Implement the trace collector and cost estimate in `backend/src/app/conversations/trace.py` (FR-048, FR-049)
-- [ ] T135 [US2] Implement the question service with stages, stop and retry in `backend/src/app/answering/service.py` (FR-034)
-- [ ] T136 [US6] Create migration `backend/src/app/storage/migrations/005_conversations.sql` and storage in `backend/src/app/storage/conversations.py` for data-model.md `conversation.title` (1 to 200 per API), `message.role`, `message.status`, `message.outcome`, `message.version_id`, `message.model`, `message.prompt_version`, `message.search_limited`, `message.history_trimmed`, `message.content`, `message.tips`, `message.truncated`, `citation.line_start`, `citation.line_end`, `citation.version_id`, `answer_trace.citation_check`, `answer_trace.estimated_cost_usd`
-- [ ] T137 [US6] Define conversation, message, citation, question and trace models in `backend/src/app/api/schemas/conversations.py` from the API page
-- [ ] T138 [US6] Implement conversations, history, title default, rename, delete, one answer at a time, stale citations in `backend/src/app/conversations/service.py` (FR-040, FR-041, FR-043)
-- [ ] T139 [US2] Implement conversation routes, paged messages, server-sent events closed on shutdown, `endpoint_id` and `retry_of` checks, 2,000 character limit and trace route in `backend/src/app/api/conversations.py` (ES-015, ES-016)
-- [ ] T140 [US7] Implement startup recovery of pending questions and requested deletions in `backend/src/app/jobs/recovery.py` (FR-044)
+- [X] T123 [US2] Define `AnswerModel`, its Pydantic events and provider selection in `backend/src/app/providers/llm.py` (FR-052)
+- [X] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling and follow-ups in decision 0009, pinning `claude-lite-llm==0.3.4` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
+- [X] T125 [US2] Implement the streaming marker parser in `backend/src/app/answering/markers.py` (FR-030, FR-031)
+- [X] T126 [P] [US2] Implement the API adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/claude_api.py` (FR-052)
+- [X] T127 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)
+- [X] T128 [P] [US2] Implement exact and keyword retrieval in `backend/src/app/retrieval/keyword.py` (FR-022)
+- [X] T129 [P] [US2] Implement vector retrieval in `backend/src/app/retrieval/semantic.py` (FR-023)
+- [X] T130 [US2] Implement rank fusion, metadata filters, server-set version and endpoint, dependency and import facts and the chosen endpoint's source in `backend/src/app/retrieval/hybrid.py` (FR-024 to FR-027)
+- [X] T131 [US2] Implement `Reranker` (Voyage and pass-through), evidence gate, closest files, rule-based tips and limited search in `backend/src/app/retrieval/rerank.py` (FR-032, FR-050, ES-013)
+- [X] T132 [US2] Implement context construction and versioned prompts in `backend/src/app/answering/context.py` and `backend/src/app/answering/prompts/` (FR-029, FR-033, NFR-011)
+- [X] T133 [US2] Implement the pure citation checker and outcomes in `backend/src/app/answering/citations.py` (FR-030, FR-031)
+- [X] T134 [US2] Implement the trace collector and cost estimate in `backend/src/app/conversations/trace.py` (FR-048, FR-049)
+- [X] T135 [US2] Implement the question service with stages, stop and retry in `backend/src/app/answering/service.py` (FR-034)
+- [X] T136 [US6] Create migration `backend/src/app/storage/migrations/005_conversations.sql` and storage in `backend/src/app/storage/conversations.py` for data-model.md `conversation.title` (1 to 200 per API), `message.role`, `message.status`, `message.outcome`, `message.version_id`, `message.model`, `message.prompt_version`, `message.search_limited`, `message.history_trimmed`, `message.content`, `message.tips`, `message.truncated`, `citation.line_start`, `citation.line_end`, `citation.version_id`, `answer_trace.citation_check`, `answer_trace.estimated_cost_usd`
+- [X] T137 [US6] Define conversation, message, citation, question and trace models in `backend/src/app/api/schemas/conversations.py` from the API page
+- [X] T138 [US6] Implement conversations, history, title default, rename, delete, one answer at a time, stale citations in `backend/src/app/conversations/service.py` (FR-040, FR-041, FR-043)
+- [X] T139 [US2] Implement conversation routes, paged messages, server-sent events closed on shutdown, `endpoint_id` and `retry_of` checks, 2,000 character limit and trace route in `backend/src/app/api/conversations.py` (ES-015, ES-016)
+- [X] T140 [US7] Implement startup recovery of pending questions and requested deletions in `backend/src/app/jobs/recovery.py` (FR-044)
 
 ### Trial evaluation
 
-- [ ] T141 Create at least 30 evaluation questions (8 unanswerable) over two pinned repositories and 10 injection cases in `backend/evals/questions/` (SC-005 to SC-009)
-- [ ] T142 Implement the evaluation runner reporting retrieval and answer metrics, latency, tokens and cost in `backend/evals/run.py` (NFR-009)
-- [ ] T143 [US2] Run trial evaluations, choose a fair starting `EVIDENCE_MIN_SCORE` from the scores of answerable and unanswerable questions, and record it with the evidence in `docs/reference/configuration.md`, `.env.example` and `backend/evals/reports/` (SC-008)
+- [X] T141 Create at least 30 evaluation questions (8 unanswerable) over two pinned repositories and 10 injection cases in `backend/evals/questions/` (SC-005 to SC-009)
+- [X] T142 Implement the evaluation runner reporting retrieval and answer metrics, latency, tokens and cost in `backend/evals/run.py` (NFR-009)
+- [X] T143 [US2] Run trial evaluations, choose a fair starting `EVIDENCE_MIN_SCORE` from the scores of answerable and unanswerable questions, and record it with the evidence in `docs/reference/configuration.md`, `.env.example` and `backend/evals/reports/` (SC-008)
 
 ### Validation
 
-- [ ] T144 Run all checks, ask a sample of the question set by hand through the API with real providers, confirm one trace id covers retrieval to check, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-09 to AC-14, AC-19 to AC-22)
+- [X] T144 Run all checks, ask a sample of the question set by hand through the API with real providers, confirm one trace id covers retrieval to check, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-09 to AC-14, AC-19 to AC-22)
 
 **Checkpoint**: answers work end to end through the API.
 

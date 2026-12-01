@@ -26,7 +26,7 @@ def test_defaults_match_the_configuration_page(make_settings: MakeSettings) -> N
     assert settings.embedding_model == "voyage-code-4"
     assert settings.rerank_enabled is True
     assert settings.rerank_model == "rerank-3"
-    assert settings.evidence_min_score is None
+    assert settings.evidence_min_score == 0.45
     assert settings.evidence_max_pieces == 12
     assert settings.evidence_max_tokens == 20000
     assert settings.history_max_tokens == 4000
@@ -97,7 +97,7 @@ def test_empty_variables_count_as_unset(monkeypatch: pytest.MonkeyPatch) -> None
 
     assert settings.claude_code_oauth_token is None
     assert settings.anthropic_api_key is None
-    assert settings.evidence_min_score is None
+    assert settings.evidence_min_score == 0.45
 
 
 @pytest.mark.parametrize("model", ["voyage-code-4", "voyage-4", "voyage-4-lite", "voyage-4-large"])

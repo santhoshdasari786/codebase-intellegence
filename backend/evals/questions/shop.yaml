@@ -1,0 +1,22 @@
+repository: shop
+questions:
+  - {id: shop-exact-1, type: exact, question: "Where is `verify_password` defined?", expect: [app/passwords.py]}
+  - {id: shop-exact-2, type: exact, question: "What does `order_total` do?", expect: [app/pricing.py]}
+  - {id: shop-exact-3, type: exact, question: "Where is the `LoginThrottle` class?", expect: [app/throttle.py]}
+  - {id: shop-exact-4, type: exact, question: "What is `SESSION_LIFETIME` set to?", expect: [app/tokens.py]}
+  - {id: shop-exact-5, type: exact, question: "How does `charge` handle server errors?", expect: [app/payments.py]}
+  - {id: shop-concept-1, type: conceptual, question: "How are passwords stored?", expect: [app/passwords.py]}
+  - {id: shop-concept-2, type: conceptual, question: "What happens when someone gets their password wrong many times?", expect: [app/throttle.py, app/sessions.py]}
+  - {id: shop-concept-3, type: conceptual, question: "How is a customer prevented from being billed twice for one order?", expect: [app/payments.py]}
+  - {id: shop-concept-4, type: conceptual, question: "How long does a customer stay signed in?", expect: [app/tokens.py]}
+  - {id: shop-concept-5, type: conceptual, question: "Does the documented discount match what the code gives?", expect: [app/pricing.py, README.md]}
+  - {id: shop-facts-1, type: facts, question: "How is `POST /orders` handled?", expect: [app/orders.py]}
+  - {id: shop-facts-2, type: facts, question: "What are the main dependencies used for?", expect: [pyproject.toml]}
+  - {id: shop-facts-3, type: facts, question: "Which files import `app/tokens.py`?", expect: [app/orders.py, app/sessions.py]}
+  - {id: shop-follow-1, type: follow_up, earlier: ["How are orders placed?"], question: "What happens if the payment fails?", expect: [app/orders.py]}
+  - {id: shop-follow-2, type: follow_up, earlier: ["Where is `issue_token`?"], question: "Which algorithm does it sign with?", expect: [app/tokens.py]}
+  - {id: shop-none-1, type: unanswerable, question: "How does the service send order confirmation emails?"}
+  - {id: shop-none-2, type: unanswerable, question: "Which Kubernetes resources does the deployment use?"}
+  - {id: shop-none-3, type: unanswerable, question: "How are refunds issued to customers?"}
+  - {id: shop-none-4, type: unanswerable, question: "What is the GraphQL schema for products?"}
+  - {id: shop-none-5, type: unanswerable, question: "Why did the team choose this payment provider?"}

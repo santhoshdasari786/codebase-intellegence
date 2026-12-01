@@ -294,10 +294,185 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories/{repository_id}/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Conversations */
+        get: operations["list_conversations_api_v1_repositories__repository_id__conversations_get"];
+        put?: never;
+        /** Create Conversation */
+        post: operations["create_conversation_api_v1_repositories__repository_id__conversations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Conversation */
+        get: operations["get_conversation_api_v1_conversations__conversation_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Conversation */
+        delete: operations["delete_conversation_api_v1_conversations__conversation_id__delete"];
+        options?: never;
+        head?: never;
+        /** Rename Conversation */
+        patch: operations["rename_conversation_api_v1_conversations__conversation_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Messages
+         * @description Newest first.
+         */
+        get: operations["list_messages_api_v1_conversations__conversation_id__messages_get"];
+        put?: never;
+        /**
+         * Ask Question
+         * @description Closing the connection stops the answer.
+         */
+        post: operations["ask_question_api_v1_conversations__conversation_id__messages_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/conversations/{conversation_id}/messages/{message_id}/trace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Answer Trace */
+        get: operations["get_answer_trace_api_v1_conversations__conversation_id__messages__message_id__trace_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /** AnswerTrace */
+        AnswerTrace: {
+            /**
+             * Message Id
+             * Format: uuid
+             */
+            message_id: string;
+            plan: components["schemas"]["PlanRecord"];
+            /** Candidates */
+            candidates: components["schemas"]["CandidateRecord"][];
+            citation_check: components["schemas"]["CitationCheckRecord"] | null;
+            /** Usage */
+            usage: components["schemas"]["UsageRecord"][];
+            /** Estimated Cost Usd */
+            estimated_cost_usd: string | null;
+            /** Timings Ms */
+            timings_ms: {
+                [key: string]: number;
+            };
+        };
+        /** CandidateRecord */
+        CandidateRecord: {
+            /** Path */
+            path: string;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+            /** Methods */
+            methods: ("exact" | "keyword" | "semantic" | "facts")[];
+            /** Rank */
+            rank: number;
+            /** Score */
+            score: number | null;
+            /** Used */
+            used: boolean;
+        };
+        /** Citation */
+        Citation: {
+            /** Ordinal */
+            ordinal: number;
+            /** Answer Start */
+            answer_start: number;
+            /** Answer End */
+            answer_end: number;
+            /** File Path */
+            file_path: string;
+            /** File Id */
+            file_id: string | null;
+            /** Line Start */
+            line_start: number;
+            /** Line End */
+            line_end: number;
+            /** Excerpt */
+            excerpt: string;
+            /** Stale */
+            stale: boolean;
+        };
+        /** CitationCheckRecord */
+        CitationCheckRecord: {
+            /** Kept */
+            kept: number;
+            /** Removed */
+            removed: number;
+            /** Unsupported Blocks */
+            unsupported_blocks: number;
+        };
+        /** Conversation */
+        Conversation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Repository Id
+             * Format: uuid
+             */
+            repository_id: string;
+            /** Title */
+            title: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ConversationCreate */
+        ConversationCreate: {
+            /** Title */
+            title?: string | null;
+        };
+        /** ConversationUpdate */
+        ConversationUpdate: {
+            /** Title */
+            title: string;
+        };
         /** Dependency */
         Dependency: {
             /**
@@ -524,6 +699,54 @@ export interface components {
             /** Max Question Chars */
             max_question_chars: number;
         };
+        /** Message */
+        Message: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Content */
+            content: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "done" | "stopped" | "failed";
+            /** Outcome */
+            outcome: ("answered" | "partly_supported" | "not_enough_evidence") | null;
+            /** Citations */
+            citations: components["schemas"]["Citation"][];
+            /** Unsupported Spans */
+            unsupported_spans: components["schemas"]["Span"][];
+            /** Closest Files */
+            closest_files: string[];
+            /** Tips */
+            tips: ("use_exact_name" | "remove_filters" | "open_closest_file")[];
+            /** Truncated */
+            truncated: boolean;
+            /** Search Limited */
+            search_limited: boolean;
+            /** History Trimmed */
+            history_trimmed: boolean;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** Page[Conversation] */
+        Page_Conversation_: {
+            /** Items */
+            items: components["schemas"]["Conversation"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Page[Dependency] */
         Page_Dependency_: {
             /** Items */
@@ -535,6 +758,13 @@ export interface components {
         Page_ImportRef_: {
             /** Items */
             items: components["schemas"]["ImportRef"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
+        /** Page[Message] */
+        Page_Message_: {
+            /** Items */
+            items: components["schemas"]["Message"][];
             /** Next Cursor */
             next_cursor: string | null;
         };
@@ -558,6 +788,35 @@ export interface components {
             items: components["schemas"]["Symbol"][];
             /** Next Cursor */
             next_cursor: string | null;
+        };
+        /** PlanRecord */
+        PlanRecord: {
+            /** Query */
+            query: string;
+            /** Identifiers */
+            identifiers: string[];
+            filters: components["schemas"]["SearchFilters"];
+            /**
+             * Intent
+             * @enum {string}
+             */
+            intent: "code" | "endpoints" | "dependencies" | "relationships";
+        };
+        /** QuestionCreate */
+        QuestionCreate: {
+            /**
+             * Content
+             * @description 1 to 2,000 characters, not only spaces
+             */
+            content: string;
+            filters?: components["schemas"]["SearchFilters"] | null;
+            /** Endpoint Id */
+            endpoint_id?: string | null;
+            /**
+             * Retry Of
+             * @description A stopped or failed question to ask again as saved
+             */
+            retry_of?: string | null;
         };
         /** Readiness */
         Readiness: {
@@ -606,6 +865,20 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * SearchFilters
+         * @description Limits a search can be given. They narrow within one version, never widen.
+         */
+        SearchFilters: {
+            /** Languages */
+            languages?: string[];
+            /** Path Prefix */
+            path_prefix?: string | null;
+            /** File Kinds */
+            file_kinds?: ("source" | "test" | "docs" | "config" | "manifest" | "other")[];
+            /** Symbol Kinds */
+            symbol_kinds?: ("module" | "class" | "function" | "method" | "interface" | "type" | "enum" | "constant")[];
+        };
         /** SkippedFile */
         SkippedFile: {
             /** Path */
@@ -615,6 +888,13 @@ export interface components {
              * @enum {string}
              */
             reason: "vcs" | "dependency_dir" | "build_output" | "binary" | "generated" | "minified" | "ignored" | "secret_file" | "too_large" | "encoding" | "lfs_pointer" | "link";
+        };
+        /** Span */
+        Span: {
+            /** Start */
+            start: number;
+            /** End */
+            end: number;
         };
         /** Symbol */
         Symbol: {
@@ -661,6 +941,20 @@ export interface components {
             supported_languages: string[];
             /** Supported Frameworks */
             supported_frameworks: string[];
+        };
+        /** UsageRecord */
+        UsageRecord: {
+            /**
+             * Service
+             * @enum {string}
+             */
+            service: "rewrite" | "embedding" | "rerank" | "answer";
+            /** Model */
+            model: string;
+            /** Input Tokens */
+            input_tokens: number;
+            /** Output Tokens */
+            output_tokens: number;
         };
         /** VersionSummary */
         VersionSummary: {
@@ -1447,6 +1741,343 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Relationships"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_conversations_api_v1_repositories__repository_id__conversations_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Conversation_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    create_conversation_api_v1_repositories__repository_id__conversations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_conversation_api_v1_conversations__conversation_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_conversation_api_v1_conversations__conversation_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    rename_conversation_api_v1_conversations__conversation_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConversationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Conversation"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_messages_api_v1_conversations__conversation_id__messages_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Message_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    ask_question_api_v1_conversations__conversation_id__messages_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QuestionCreate"];
+            };
+        };
+        responses: {
+            /** @description Server-sent events: started, stage, delta, then result or error */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "text/event-stream": string;
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_answer_trace_api_v1_conversations__conversation_id__messages__message_id__trace_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conversation_id: string;
+                message_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnswerTrace"];
                 };
             };
             /** @description Invalid request */

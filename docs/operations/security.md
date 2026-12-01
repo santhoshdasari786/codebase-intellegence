@@ -34,8 +34,8 @@ Data handling differs between the subscription and the API
   processes on the machine during a call.
 - No authentication (single local user).
 - With the subscription and no token (the machine's `claude` login), the CLI adds the
-  account email to what the model sees. Setting a token avoids this once answering is
-  built ([0009](../decisions/0009-claude-subscription-access.md)).
+  account email to what the model sees. Setting a token avoids this: the CLI then uses a
+  private settings folder ([0009](../decisions/0009-claude-subscription-access.md)).
 - The CLI adds the working folder path, which can include the machine's user name.
 - The database is not encrypted by the application; use disk encryption. The owner
   accepted this exception on 2026-12-01.

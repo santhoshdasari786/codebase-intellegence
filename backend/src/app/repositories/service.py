@@ -2,6 +2,7 @@
 
 import asyncio
 import sqlite3
+from collections.abc import Callable
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
 
@@ -42,12 +43,18 @@ def _position(repository: RepositoryRecord) -> tuple[str, str]:
 
 class RepositoryService:
     def __init__(
-        self, database: Database, settings: Settings, github: RepositoryHost, jobs: JobControl
+        self,
+        database: Database,
+        settings: Settings,
+        github: RepositoryHost,
+        jobs: JobControl,
+        on_delete: Callable[[UUID], None] | None = None,
     ) -> None:
         self._database = database
         self._settings = settings
         self._github = github
         self._jobs = jobs
+        self._on_delete = on_delete
 
     async def create_github(self, url: str, ref: str | None) -> RepositoryDetail:
         source = parse_github_url(url, ref)
@@ -167,6 +174,8 @@ class RepositoryService:
             return storage.job_ids(connection, repository_id)
 
         jobs = await self._database.write(mark)
+        if self._on_delete is not None:
+            self._on_delete(repository_id)
         # A running job must have ended before its files and rows are removed.
         await self._jobs.stop_repository(repository_id)
         for job_id in jobs:

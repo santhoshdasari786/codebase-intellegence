@@ -73,7 +73,9 @@ its file line number. The prompt asks for a marker such as `[S2 L10-24]` at the 
 paragraph or list item it supports, and after a code block, never inside it. The parser
 reads markers outside fenced code, attaches each to its block and removes it from the text.
 While streaming, text from an opening bracket is held back until it is known whether it is a
-marker. A marker that does not parse stays out of the citations.
+marker. A marker that does not parse stays out of the citations. Punctuation between listed
+markers is removed with them. A source tag written inside a file is escaped, so repository
+text cannot end its source or start another.
 
 **`api`.** Each piece is a custom-content document with citations enabled. Its content
 blocks are non-blank lines, with blank lines attached to the next one. A returned citation
@@ -120,8 +122,9 @@ lines prove the sentence.
 ## Not enough evidence
 
 Three gates: weak retrieval (no model call), the model's own statement, and the citation
-check. The score threshold is set from trial evaluation runs; while it is unset the first
-gate applies no score cut-off. The closest files are listed with fixed tips chosen by rule: `use_exact_name` when
+check. The score threshold (0.45) was set from trial evaluation runs
+([configuration](../reference/configuration.md#evidence-cut-off)); at `0` the first gate
+applies no score cut-off. A matched definition or a chosen endpoint passes it. The closest files are listed with fixed tips chosen by rule: `use_exact_name` when
 the question held no identifier, `remove_filters` when filters were active, and
 `open_closest_file` when any file was found. No model writes the tips.
 

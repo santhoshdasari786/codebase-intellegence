@@ -11,5 +11,5 @@ worked on so far.
 | US3 Explore files | [In progress](us3-explore.md) |
 | US4 API explorer | [In progress](us4-endpoints.md) |
 | US5 Dependencies | [In progress](us5-dependencies.md) |
-| US6 Conversations | `us6-conversations.md` |
+| US6 Conversations | [In progress](us6-conversations.md) |
 | US7 Re-index and delete | [In progress](us7-lifecycle.md) |

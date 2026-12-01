@@ -12,6 +12,9 @@ Structured JSON logs through `structlog`, to standard output. Every request and 
 | `question.reranked` | kept ids, scores, threshold, decision |
 | `question.generated` | provider, model, prompt version, tokens, stop reason, fallback use, first text and total time, estimated cost |
 | `question.checked` | citations valid and removed, unsupported blocks, outcome |
+| `question.answered`, `question.stopped`, `question.failed` | outcome, or stop cause or error code with usage so far |
+| `question.rewrite_failed`, `search.limited` | error code, and the search step skipped |
+| `question.recovered` | questions marked stopped at startup |
 | `job.embedded` | pieces, tokens, model |
 | `provider.retry` | service, attempt, wait |
 | `provider.failed` | service, error type |

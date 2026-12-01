@@ -1,0 +1,7 @@
+{
+  "name": "tracker",
+  "version": "1.2.0",
+  "scripts": { "start": "node dist/server.js", "build": "tsc" },
+  "dependencies": { "express": "^5.1.0", "zod": "^3.25.0", "pino": "^9.7.0" },
+  "devDependencies": { "typescript": "^5.9.0", "vitest": "^3.2.0" }
+}

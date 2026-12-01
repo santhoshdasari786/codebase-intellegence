@@ -1,0 +1,17 @@
+repository: tracker
+questions:
+  - {id: tracker-exact-1, type: exact, question: "Where is `IssueStore` defined?", expect: [src/services/issueStore.ts]}
+  - {id: tracker-exact-2, type: exact, question: "What does `notifyAssignee` do?", expect: [src/services/notifier.ts]}
+  - {id: tracker-exact-3, type: exact, question: "Show how `requestId` works.", expect: [src/lib/requestId.ts]}
+  - {id: tracker-exact-4, type: exact, question: "What is `MAX_COMMENT_LENGTH`?", expect: [src/routes/comments.ts]}
+  - {id: tracker-concept-1, type: conceptual, question: "Which status changes are allowed for an issue?", expect: [src/services/issueStore.ts]}
+  - {id: tracker-concept-2, type: conceptual, question: "What happens to the data when the server restarts?", expect: [README.md, src/services/issueStore.ts]}
+  - {id: tracker-concept-3, type: conceptual, question: "How is a new issue checked before it is accepted?", expect: [src/routes/issues.ts]}
+  - {id: tracker-concept-4, type: conceptual, question: "Are people really emailed when an issue is assigned to them?", expect: [src/services/notifier.ts]}
+  - {id: tracker-facts-1, type: facts, question: "Which endpoints deal with comments?", expect: [src/routes/comments.ts]}
+  - {id: tracker-facts-2, type: facts, question: "Which third-party packages does this project use?", expect: [package.json]}
+  - {id: tracker-follow-1, type: follow_up, earlier: ["How are issues deleted?"], question: "What status code is returned when it does not exist?", expect: [src/routes/issues.ts]}
+  - {id: tracker-none-1, type: unanswerable, question: "How are users authenticated?"}
+  - {id: tracker-none-2, type: unanswerable, question: "Which database migrations create the issues table?"}
+  - {id: tracker-none-3, type: unanswerable, question: "How is rate limiting configured?"}
+  - {id: tracker-none-4, type: unanswerable, question: "How does the mobile app sync issues while offline?"}

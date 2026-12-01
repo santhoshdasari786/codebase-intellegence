@@ -4,32 +4,18 @@ Only redacted text reaches this module, because secrets are removed before stora
 """
 
 import asyncio
-from collections.abc import Awaitable, Callable, Iterator
+from collections.abc import Iterator
 from typing import Protocol, cast
 
-import voyageai
 from pydantic import BaseModel, ConfigDict
-from voyageai import error as voyage_error
 
-from app.core.errors import AppError, ErrorCode
-from app.core.logging import get_logger
 from app.core.settings import Settings
+from app.providers.voyage import Sleep, not_configured, unavailable, voyage_client, with_retries
 
 EMBEDDING_DIMENSIONS = 1024
 # Well inside the service's limits of texts and tokens per request.
 MAX_BATCH_TEXTS = 128
 MAX_BATCH_CHARS = 200_000
-RETRY_WAITS = (1.0, 4.0, 16.0)
-
-_PASSING = (
-    voyage_error.RateLimitError,
-    voyage_error.ServiceUnavailableError,
-    voyage_error.ServerError,
-    voyage_error.Timeout,
-    voyage_error.APIConnectionError,
-    voyage_error.TryAgain,
-    TimeoutError,
-)
 
 
 class EmbeddingResult(BaseModel):
@@ -75,20 +61,13 @@ def _batches(texts: list[str]) -> Iterator[list[str]]:
         yield batch
 
 
-def _unavailable(reason: str) -> AppError:
-    # The service's own message is left out: it can repeat the text that was sent.
-    return AppError(
-        ErrorCode.SEARCH_SERVICE_UNAVAILABLE, f"The search service is unavailable: {reason}."
-    )
-
-
 class VoyageEmbedder:
     def __init__(
         self,
         model: str,
         client: VoyageClient | None,
         *,
-        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
+        sleep: Sleep = asyncio.sleep,
     ) -> None:
         self._model = model
         self._client = client
@@ -96,16 +75,7 @@ class VoyageEmbedder:
 
     @classmethod
     def from_settings(cls, settings: Settings) -> "VoyageEmbedder":
-        client = None
-        if settings.voyage_apikey is not None:
-            built = voyageai.AsyncClient(  # pyright: ignore[reportPrivateImportUsage]
-                api_key=settings.voyage_apikey.get_secret_value(),
-                base_url=settings.voyage_base_url,
-                timeout=settings.search_timeout_seconds,
-                # Retries are done here, so each one is logged.
-                max_retries=0,
-            )
-            client = cast("VoyageClient", built)
+        client = cast("VoyageClient | None", voyage_client(settings))
         return cls(settings.embedding_model, client)
 
     @property
@@ -130,41 +100,21 @@ class VoyageEmbedder:
             if len(answer.embeddings) != len(batch) or any(
                 len(vector) != EMBEDDING_DIMENSIONS for vector in answer.embeddings
             ):
-                raise _unavailable("it sent an unexpected answer")
+                raise unavailable("it sent an unexpected answer")
             vectors.extend(answer.embeddings)
             tokens += answer.total_tokens
         return EmbeddingResult(vectors=vectors, tokens=tokens)
 
     async def _call(self, batch: list[str], input_type: str) -> _Answer:
-        if self._client is None:
-            raise AppError(
-                ErrorCode.NOT_CONFIGURED,
-                "Search is not set up: set VOYAGE_APIKEY and try again.",
-            )
-        log = get_logger(__name__)
-        for attempt in range(len(RETRY_WAITS) + 1):
-            try:
-                return await self._client.embed(
-                    batch,
-                    model=self._model,
-                    input_type=input_type,
-                    output_dimension=EMBEDDING_DIMENSIONS,
-                )
-            except _PASSING as error:
-                if attempt == len(RETRY_WAITS):
-                    raise _unavailable("it kept failing") from error
-                wait = RETRY_WAITS[attempt]
-                log.warning(
-                    "provider.retry",
-                    service="voyage",
-                    attempt=attempt + 1,
-                    wait=wait,
-                    error=type(error).__name__,
-                )
-                await self._sleep(wait)
-            except voyage_error.AuthenticationError as error:
-                raise _unavailable("it refused the API key") from error
-            except Exception as error:
-                log.error("provider.failed", service="voyage", error=type(error).__name__)
-                raise _unavailable("the request failed") from error
-        raise AssertionError("unreachable")
+        client = self._client
+        if client is None:
+            raise not_configured()
+        return await with_retries(
+            lambda: client.embed(
+                batch,
+                model=self._model,
+                input_type=input_type,
+                output_dimension=EMBEDDING_DIMENSIONS,
+            ),
+            self._sleep,
+        )

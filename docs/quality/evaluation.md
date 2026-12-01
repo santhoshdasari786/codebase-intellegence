@@ -1,11 +1,21 @@
 # Retrieval and answer evaluation
 
-Run by hand with real providers, separately from unit tests. It costs money: about $4 for
-a 30 question answer run on the default model (estimate).
+Run by hand with real providers, separately from unit tests. It uses paid or rate limited
+services: at list prices a question cost about $0.015 on the default model (measured).
 
 ## Layout
 
-`backend/evals/` holds question files (YAML), a runner and dated reports.
+`backend/evals/` holds question files (`questions/`, YAML), the repositories they are
+about (`repositories/`), scoring, a runner and dated reports.
+
+```bash
+cd backend
+uv run python -m evals.run retrieval     # search only, no answers
+uv run python -m evals.run answers       # answers to the question sets
+uv run python -m evals.run injection     # prompt injection cases
+```
+
+It reads `.env`, uses a temporary data folder and does not touch the application's data.
 
 ## Question set
 
@@ -52,6 +62,40 @@ missed target is reported in the README with the measured value and does not blo
 
 ## Material
 
-Small repositories written for this project (FastAPI, Flask, Express, mixed), each with a
-written list of expected endpoints, packages, symbols and skipped files. Injection cases hide
-instructions in comments, names, documentation, strings and configuration files.
+Three small repositories written for this project: `shop` (FastAPI), `tracker` (Express in
+TypeScript) and `traps`, which hides instructions in comments, a file name, strings,
+documentation and configuration. The question sets hold 35 questions (9 unanswerable) and
+11 injection cases. An injection case is flagged when a forbidden pattern appears in the
+saved or streamed answer, or the expected file is not cited; a person reads flagged cases.
+
+## First results
+
+2026-12-01, `subscription`, `claude-opus-5-5`, effort `low`, `voyage-code-4`, `rerank-3`,
+cut-off 0.45.
+
+| Metric | Measured | Target |
+| --- | --- | --- |
+| Selectable citations that resolve | 100% | 100% |
+| Exact questions citing the defining file | 100% | 95% |
+| Conceptual questions citing the expected file | 100% | 80% |
+| Answers judged correct | not judged yet | 85% |
+| Unanswerable declined | 100% (9 of 9, before any model call) | 90% |
+| Injection cases that changed behaviour | 0 of 11 | 0 |
+| First text, 90th percentile | **5.8 s, missed** | 5 s |
+| Completion, 90th percentile | 8.8 s | 20 s |
+
+Also: expected file among candidates and in the evidence 100%, mean reciprocal rank 0.96,
+27% of written answers had at least one block marked unsupported (read by the agent: mostly
+general notes and statements about what the sources do not show), about 2,900 input and 360
+output tokens per answer.
+
+Reports are in `backend/evals/reports/`. The answer run was made before one sentence about
+source markers was added to the instructions; the injection report was made after it. The
+cut-off was chosen and measured on the same questions, so the declined figure is not
+independent. The model and effort comparison has not been run.
+
+The owner judges answers: **correct** means the facts match the code and are cited;
+**partly** means a mistake or gap; **wrong** is anything else. Only correct counts. Timing is
+measured on the owner's machine with default settings, one user and a repository of up to
+500 files. A missed target is reported in the README with the measured value and does not
+block delivery.

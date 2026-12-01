@@ -2,20 +2,17 @@
 
 import asyncio
 import contextlib
-import sqlite3
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from uuid import UUID
 
 from app.core.logging import get_logger
 from app.core.settings import Settings
-from app.ingestion.runner import IngestionRunner, interrupted
-from app.jobs.cleanup import remove_job_files, remove_leftovers
+from app.ingestion.runner import IngestionRunner
+from app.jobs.recovery import recover
 from app.jobs.stop import StopSignal
 from app.repositories.models import JobRecord
 from app.storage import jobs as job_storage
-from app.storage import repositories as storage
-from app.storage import versions as version_storage
 from app.storage.database import Database
 
 POLL_SECONDS = 5.0
@@ -95,35 +92,7 @@ class JobWorker:
     async def recover(self) -> None:
         """At startup, tidy up after whatever the last run left unfinished."""
 
-        def tidy(connection: sqlite3.Connection) -> tuple[list[UUID], dict[UUID, list[UUID]]]:
-            now = datetime.now(UTC)
-            for job in job_storage.running_jobs(connection):
-                job_storage.fail(connection, job.id, interrupted(), now)
-                get_logger(__name__).info(
-                    "job.finished",
-                    job=str(job.id),
-                    trace_id=job.trace_id,
-                    status="failed",
-                    error_code="indexing_interrupted",
-                )
-            version_storage.remove_staging_versions(connection)
-            deletions = {
-                repository: storage.job_ids(connection, repository)
-                for repository in job_storage.repositories_awaiting_deletion(connection)
-            }
-            return job_storage.queued_job_ids(connection), deletions
-
-        queued, deletions = await self._database.write(tidy)
-        for repository_id, jobs in deletions.items():
-            for job_id in jobs:
-                await asyncio.to_thread(remove_job_files, self._settings.data_dir, job_id)
-            await self._database.write(
-                lambda connection, repository=repository_id: version_storage.delete_repository(
-                    connection, repository
-                )
-            )
-        await asyncio.to_thread(remove_leftovers, self._settings.data_dir, queued)
-        await asyncio.to_thread(self._database.checkpoint)
+        await recover(self._database, self._settings)
 
     async def _loop(self) -> None:
         while not self._stopping:

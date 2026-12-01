@@ -1,8 +1,9 @@
 # Running locally
 
 Repositories can be added by GitHub link or ZIP, are fetched, filtered, analysed and
-indexed for search, and can be deleted. Indexing needs `VOYAGE_APIKEY` and sends
-redacted code to Voyage. Questions come in later phases.
+indexed for search, asked about through the API, and deleted. Indexing needs
+`VOYAGE_APIKEY` and sends redacted code to Voyage. Questions also send redacted evidence
+and the question to Claude. The chat screen comes in the next phase.
 
 ## Requirements
 

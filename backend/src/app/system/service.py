@@ -18,7 +18,7 @@ class SystemService:
         self._database = database
 
     def readiness(self) -> Readiness:
-        missing = self._missing_settings()
+        missing = self.missing_settings()
         search: CheckState = "not_configured" if "VOYAGE_APIKEY" in missing else "ok"
         answer: CheckState = "not_configured" if set(missing) - {"VOYAGE_APIKEY"} else "ok"
         checks: dict[CheckName, CheckState] = {
@@ -31,7 +31,7 @@ class SystemService:
 
     def info(self) -> SystemInfo:
         settings = self._settings
-        missing = self._missing_settings()
+        missing = self.missing_settings()
         return SystemInfo(
             llm_model=settings.llm_model,
             embedding_model=settings.embedding_model,
@@ -51,7 +51,7 @@ class SystemService:
             supported_frameworks=list(SUPPORTED_FRAMEWORKS),
         )
 
-    def _missing_settings(self) -> list[str]:
+    def missing_settings(self) -> list[str]:
         # `claude` writes this file when someone signs in on this machine.
         signed_in = (Path.home() / ".claude.json").is_file()
         missing = self._settings.missing_settings(claude_signed_in=signed_in)

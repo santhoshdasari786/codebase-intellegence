@@ -19,7 +19,7 @@ provider choice. Keys are secrets and are never logged.
 | `EMBEDDING_MODEL` | `voyage-code-4` | Must give 1,024 dimensions: `voyage-code-4`, `voyage-4`, `voyage-4-lite` or `voyage-4-large`. Others stop startup. Changing it requires re-indexing |
 | `RERANK_ENABLED` | `true` | |
 | `RERANK_MODEL` | `rerank-3` | |
-| `EVIDENCE_MIN_SCORE` | unset | Decline threshold, set after trial evaluation runs; unset means no score cut-off |
+| `EVIDENCE_MIN_SCORE` | `0.45` | Below this best rerank score a question is declined without asking the model. `0` turns the cut-off off. See below |
 | `EVIDENCE_MAX_PIECES` | `12` | |
 | `EVIDENCE_MAX_TOKENS` | `20000` | |
 | `HISTORY_MAX_TOKENS` | `4000` | |
@@ -44,3 +44,22 @@ The default `PRICE_TABLE` is this JSON; setting the variable replaces it:
 `{"claude-opus-5-5": {"input": 4, "output": 20}, "voyage-code-4": {"input": 0.12}, "rerank-3": {"input": 0.05}}`.
 These list prices were read on 2026-11-30, may be out of date and ignore free allowances. A model without a
 price shows token usage only.
+
+## Evidence cut-off
+
+`EVIDENCE_MIN_SCORE` was chosen on 2026-12-01 from a
+search-only trial run (in `backend/evals/reports/`) over the 35 evaluation questions with
+`voyage-code-4` and `rerank-3`.
+
+| Questions | Best rerank score |
+| --- | --- |
+| 26 answerable | 0.548 to 0.936 |
+| 9 unanswerable | 0.258 to 0.430 |
+
+0.45 declines all nine unanswerable questions and none of the others. It sits nearer the
+unanswerable scores than the midpoint (0.49), because the model and the citation check can
+still decline later, while a question cut off here gets no answer. A question that names a
+definition or a chosen endpoint is never cut off. The set is small and was written for this
+project, so treat the value as a starting point. It does not carry over to another
+reranking model.
+

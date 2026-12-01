@@ -14,8 +14,9 @@ So far you can add a public GitHub repository or a ZIP file and watch it being
 indexed: it is unpacked safely, unwanted files are left out, secrets are removed,
 symbols, endpoints, dependencies and imports are extracted, search data is built, and
 a summary shows what was found. You can retry a failed run and delete a repository.
-Files, symbols, endpoints and dependencies can be read through the API. Questions and
-the screens for browsing are not built yet.
+Files, symbols, endpoints and dependencies can be read through the API. Questions are
+answered through the API too: the answer is streamed, its citations are checked against
+the files, and conversations are saved. The chat and browsing screens are not built yet.
 
 ## Status
 
@@ -26,9 +27,9 @@ the screens for browsing are not built yet.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 5 of 9 done (T001-T108) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 6 of 9 done (T001-T144) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Phases 1 to 5 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
+| Build and verify | Phases 1 to 6 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
@@ -143,8 +144,14 @@ From the specification and the plan.
 - Integration and end-to-end tests are deferred.
 - With the machine's Claude login instead of a token, the CLI adds the account email
   to what the model sees.
-- Not checked yet: a model refusal, the API key route, and subscription calls from
-  inside the container.
+- Not checked with real services: a model refusal, the output limit, the API key
+  route, and a failing search service during a question. Unit tests cover them.
+- First text took 5.8 seconds at the 90th percentile against a 5 second target.
+- Answers have not been judged for correctness yet.
+- The "not enough evidence" cut-off (0.45) was chosen and measured on the same 35
+  questions about made-up repositories.
+- The citation check proves where a citation points, not that the lines prove the
+  sentence.
 - Repositories added by an earlier build must be re-indexed to be searchable.
 - Indexing needs a Voyage key and sends redacted code to Voyage. A 500-file
   repository took 148 seconds, mostly waiting for Voyage.
@@ -198,6 +205,8 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran Phase 6. I reviewed it, including the 0.45 cut-off and the missed
+  first-text target, and accepted it.
 - 2026-12-01: I ran Phase 5. I reviewed it, including the two added relationship
   fields and the slower delete that overwrites code on disk, and accepted it.
 - 2026-12-01: I ran Phase 4. I reviewed it, including the change from query files to
@@ -301,6 +310,10 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-01: Phase 6 built: search, both answering adapters, the citation check,
+  saved conversations and the answer stream. Real runs showed two faults, now fixed:
+  stray commas where the model listed sources, and a restart cutting an answer off
+  without an error.
 - 2026-12-01: Phase 5 built: pieces, Voyage search data, vector and keyword indexes,
   atomic publishing, suggested questions and read APIs. Testing showed deleted code
   stayed in the database files, so it is now overwritten.
@@ -341,6 +354,9 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 1010 backend and 65 frontend tests pass. With real services, all
+  citations resolved, 9 of 9 unanswerable questions were declined and 11 injection
+  cases changed nothing. The conversation layer's tests were written after its code.
 - 2026-12-01: 742 backend and 65 frontend tests pass. With Voyage, 500 made-up files
   indexed in 148 seconds against a 300 second target. Reads on 2,000 files took 60 ms
   or less.
@@ -369,6 +385,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Added the conversation notes and the first evaluation results, and
+  updated the API, answering, configuration and operations pages.
 - 2026-12-01: Added the notes page for asking questions and updated the API, data
   model, ingestion and logging pages.
 - 2026-12-01: Updated decision 0005 and added notes for the explorer, endpoint and
