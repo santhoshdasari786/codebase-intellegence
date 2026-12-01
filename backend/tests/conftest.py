@@ -1,13 +1,16 @@
 """Shared test setup: no network, no real settings from this machine."""
 
 import socket
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from pathlib import Path
 from typing import Any
 
 import pytest
 
 from app.core.settings import Settings
+from app.repositories.service import RepositoryService
+from app.storage.database import Database
+from app.storage.migrate import migrate
 
 _LOCAL_HOSTS = {"localhost", "127.0.0.1", "::1"}
 
@@ -63,3 +66,21 @@ def make_settings(tmp_path: Path) -> Callable[..., Settings]:
         return Settings(_env_file=None, **values)  # pyright: ignore[reportCallIssue]
 
     return build
+
+
+@pytest.fixture
+def settings(make_settings: Callable[..., Settings]) -> Settings:
+    return make_settings()
+
+
+@pytest.fixture
+def database(settings: Settings) -> Iterator[Database]:
+    database = Database(settings.data_dir / "app.db")
+    migrate(database)
+    yield database
+    database.close()
+
+
+@pytest.fixture
+def service(database: Database, settings: Settings) -> RepositoryService:
+    return RepositoryService(database, settings)

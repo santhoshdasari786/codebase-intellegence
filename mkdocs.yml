@@ -38,6 +38,8 @@ nav:
       - Evaluation: quality/evaluation.md
   - Features:
       - Notes by story: features/index.md
+      - US1 Add a repository: features/us1-add-repository.md
+      - US7 Re-index and delete: features/us7-lifecycle.md
   - Operations:
       - Running locally: operations/running.md
       - Security: operations/security.md

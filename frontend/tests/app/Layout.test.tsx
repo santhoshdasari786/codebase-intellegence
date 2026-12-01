@@ -6,13 +6,15 @@ import { App } from '../../src/app/App'
 import { createQueryClient } from '../../src/app/queryClient'
 import { routes } from '../../src/app/routes'
 import { fakeFetch, jsonResponse } from '../fakeFetch'
+import { systemInfo as system } from '../fakeApi'
 
-const system = {
-  llm_model: 'claude-opus-5-5',
-  embedding_model: 'voyage-code-4',
-  sends_code_externally: true,
-  questions_enabled: true,
-  missing_settings: [] as string[],
+const emptyList = { items: [], next_cursor: null }
+
+/** Answer the list normally and the system call as the test says. */
+function fakeHome(systemResponse: () => Response = () => jsonResponse(system)) {
+  fakeFetch((url) =>
+    url.startsWith('/api/v1/repositories') ? jsonResponse(emptyList) : systemResponse(),
+  )
 }
 
 function open(path = '/') {
@@ -23,7 +25,7 @@ function open(path = '/') {
 
 describe('layout', () => {
   it('has a banner, navigation, one main area and a skip link', async () => {
-    fakeFetch(() => jsonResponse(system))
+    fakeHome()
     open()
 
     expect(screen.getByRole('banner')).toHaveTextContent('Codebase Intelligence')
@@ -42,11 +44,11 @@ describe('home screen states', () => {
     fakeFetch(() => new Promise<Response>(() => undefined))
     open()
 
-    expect(screen.getByRole('status')).toHaveTextContent('Loading')
+    expect(screen.getByText('Loading…')).toHaveAttribute('role', 'status')
   })
 
   it('shows the empty state when ready', async () => {
-    fakeFetch(() => jsonResponse(system))
+    fakeHome()
     open()
 
     expect(await screen.findByText('No repositories yet')).toBeVisible()
@@ -54,7 +56,7 @@ describe('home screen states', () => {
   })
 
   it('names missing settings', async () => {
-    fakeFetch(() =>
+    fakeHome(() =>
       jsonResponse({ ...system, questions_enabled: false, missing_settings: ['VOYAGE_APIKEY'] }),
     )
     open()
@@ -65,7 +67,7 @@ describe('home screen states', () => {
 
   it('shows an error with its reference and retries', async () => {
     let calls = 0
-    fakeFetch(() => {
+    fakeHome(() => {
       calls += 1
       return calls === 1
         ? jsonResponse(
@@ -96,7 +98,7 @@ describe('routes', () => {
     '/repositories/1/endpoints',
     '/repositories/1/dependencies',
   ])('knows %s', (path) => {
-    fakeFetch(() => jsonResponse(system))
+    fakeHome()
     open(path)
 
     expect(screen.queryByText('Page not found')).not.toBeInTheDocument()
@@ -104,7 +106,7 @@ describe('routes', () => {
   })
 
   it('shows a not found page that leads home', async () => {
-    fakeFetch(() => jsonResponse(system))
+    fakeHome()
     const { user, router } = open('/nowhere')
 
     expect(screen.getByRole('heading', { level: 1, name: 'Page not found' })).toBeVisible()

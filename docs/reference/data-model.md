@@ -24,7 +24,7 @@ erDiagram
 ## Tables
 
 **repository**: `id`, `name`, `source_type` (`github`, `zip`), `source_key` (unique:
-`owner/repo@ref` lower-cased, or ZIP hash), `source_url?`, `ref?`, `current_version_id?`,
+`owner/repo@ref` with owner and repository lower-cased and the ref as given, or ZIP hash), `source_url?`, `ref?`, `current_version_id?`,
 `delete_requested_at?`,
 `created_at`, `updated_at`.
 

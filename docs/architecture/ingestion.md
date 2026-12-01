@@ -28,7 +28,8 @@ it passes the same checks as an upload. Private repositories are refused. No
 credentials are used, so GitHub's anonymous rate limit applies (60 API requests an hour);
 the reset time is shown. No `git` binary is needed.
 
-**ZIP.** Streamed to disk with the size limit enforced while reading. Encrypted or corrupt
+**ZIP.** The request is cut off once it passes the size limit, then the file is written to
+disk and hashed. Encrypted or corrupt
 files are rejected. During the upload request the entry list is checked for corruption,
 encryption, unsafe or clashing paths and declared sizes and counts. A failure deletes the
 upload and creates no repository. Extraction checks again while writing.

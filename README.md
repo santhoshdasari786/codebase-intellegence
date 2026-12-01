@@ -10,9 +10,10 @@ repository or a ZIP file, ask questions about the code, and get answers that cit
 files and lines. When the code does not support an answer, it says so. Python,
 TypeScript and JavaScript are parsed in depth. It runs locally for one user.
 
-So far the foundation is built: a FastAPI backend and a React front end that start
-locally or in a container, report their health and show an empty repository list.
-Adding repositories and asking questions are not built yet.
+So far you can add a repository by GitHub link or ZIP upload, see it in a list and
+delete it, locally or in a container. Uploads are checked for unsafe contents and
+limits. Nothing is fetched or indexed yet, so new repositories stay queued, and
+questions are not built.
 
 ## Status
 
@@ -23,9 +24,9 @@ Adding repositories and asking questions are not built yet.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phase 1 of 9 done (T001-T029) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 and 2 of 9 done (T001-T047) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Phase 1 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
+| Build and verify | Phases 1 and 2 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
@@ -142,6 +143,8 @@ From the specification and the plan.
   to what the model sees.
 - Not checked yet: a model refusal, the API key route, and subscription calls from
   inside the container.
+- New repositories are not indexed yet. A GitHub link is only checked for its form.
+- Layouts have not been checked at 375 pixels; the narrowest check was 508.
 - Stored code is not encrypted by the app and relies on the computer's disk
   encryption. I accepted this on 2026-12-01.
 - Secret removal uses pattern rules and will miss unusual secrets.
@@ -185,6 +188,8 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran `implement` for Phase 2, again leaving the one checklist item
+  that waits for the finished feature open. I reviewed Phase 2 and accepted it.
 - 2026-12-01: I ran `implement` for Phase 1. I let it go ahead with the one checklist
   item that can only be ticked once the feature exists, allowed the planned downloads,
   and said I had checked both services' data settings before the live checks.
@@ -279,6 +284,8 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-01: Phase 2 backend built: GitHub link and ZIP checks, repository storage,
+  duplicates, cursor paging and delete that leaves no rows or files.
 - 2026-12-01: Phase 1 backend built: settings, JSON logs with secret removal, one
   error format, host and origin checks, SQLite with migrations, and health, readiness
   and system routes.
@@ -289,6 +296,9 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-01: Phase 2 front end built: add form, repository list and delete
+  confirmation. A run in the browser showed two problems the tests had missed, lost
+  keyboard focus after delete and a stale "Added" message. Both are fixed with tests.
 - 2026-12-01: Phase 1 front end built: layout, routes, light and dark colours,
   loading, empty and error states, and API types generated from the backend. Checked in
   Chrome on a wide and a narrow window.
@@ -299,6 +309,7 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 296 backend and 45 frontend tests pass, with lint and type checks.
 - 2026-12-01: 114 backend and 22 frontend tests pass, with Ruff, strict Pyright,
   ESLint, Prettier and the TypeScript check. `pip-audit` and `npm audit` found nothing.
   Live checks of Claude and Voyage are recorded in decisions 0009 and 0002.
@@ -317,6 +328,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Added implementation and testing notes for adding repositories and for
+  delete under `docs/features/`.
 - 2026-12-01: Updated setup, running, configuration and API pages to match the Phase 1
   code.
 - 2026-12-01: The sketches were reviewed and replaced by a high-level design,

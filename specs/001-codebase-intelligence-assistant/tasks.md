@@ -83,30 +83,30 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 ### Tests first
 
-- [ ] T030 [P] [US1] Write GitHub URL and ref validation tests, accepted and rejected forms, in `backend/tests/sources/test_github_url.py` (AC-01, ES-001). Include the accepted link form in spec FR-001
-- [ ] T031 [P] [US1] Write repository storage, duplicate identity and derived state tests in `backend/tests/repositories/test_service.py` (AC-02, ES-010). Include automatic naming from spec FR-005
-- [ ] T032 [P] [US1] Write API tests for create (link, ZIP), list with paging, get, delete and ZIP size and type errors in `backend/tests/api/test_repositories.py` (AC-01, ES-004, ES-006). A rejected ZIP returns the right error and leaves no repository or file (ES-004, ES-005, ES-006)
-- [ ] T033 [P] [US1] Write archive entry list check tests: corrupt, encrypted, unsafe, duplicate and case-clashing paths, declared limits in `backend/tests/sources/test_archive_check.py` (ES-004 to ES-006)
-- [ ] T034 [P] [US1] Write add form, list, duplicate, privacy notice and delete confirmation tests in `frontend/tests/features/repositories/AddRepository.test.tsx` (AC-15)
+- [X] T030 [P] [US1] Write GitHub URL and ref validation tests, accepted and rejected forms, in `backend/tests/sources/test_github_url.py` (AC-01, ES-001). Include the accepted link form in spec FR-001
+- [X] T031 [P] [US1] Write repository storage, duplicate identity and derived state tests in `backend/tests/repositories/test_service.py` (AC-02, ES-010). Include automatic naming from spec FR-005
+- [X] T032 [P] [US1] Write API tests for create (link, ZIP), list with paging, get, delete and ZIP size and type errors in `backend/tests/api/test_repositories.py` (AC-01, ES-004, ES-006). A rejected ZIP returns the right error and leaves no repository or file (ES-004, ES-005, ES-006)
+- [X] T033 [P] [US1] Write archive entry list check tests: corrupt, encrypted, unsafe, duplicate and case-clashing paths, declared limits in `backend/tests/sources/test_archive_check.py` (ES-004 to ES-006)
+- [X] T034 [P] [US1] Write add form, list, duplicate, privacy notice and delete confirmation tests in `frontend/tests/features/repositories/AddRepository.test.tsx` (AC-15)
 
 ### Implementation
 
-- [ ] T035 [US1] Create migration `backend/src/app/storage/migrations/001_repositories.sql` for data-model.md `repository.source_type`, `repository.source_key`, `repository.source_url`, `repository.ref`, `repository.current_version_id`, `repository.delete_requested_at`, `repository_version.id`, `repository_version.status`, `ingestion_job.kind`, `ingestion_job.status`, `ingestion_job.stage`, `ingestion_job.version_id`, `ingestion_job.error_code`, `ingestion_job.error_message`, `ingestion_job.error_details`, `ingestion_job.started_at`, `ingestion_job.finished_at`, `repository_version.indexed_at`, with the one-active-job index
-- [ ] T036 [P] [US1] Define domain models in `backend/src/app/repositories/models.py` using data-model.md `repository.*`, `repository_version.*` and `ingestion_job.*`
-- [ ] T037 [P] [US1] Define `GitHubRepositoryCreate`, `Repository`, `JobStatus`, `VersionSummary` and `Page` in `backend/src/app/api/schemas/repositories.py` from the API page
-- [ ] T038 [US1] Implement repository storage with cursor paging in `backend/src/app/storage/repositories.py`
-- [ ] T039 [P] [US1] Implement URL and ref validation in `backend/src/app/sources/github_url.py` (FR-001, FR-002)
-- [ ] T040 [P] [US1] Implement streamed ZIP receipt with size cap, type check and content hash in `backend/src/app/sources/zip.py` (FR-003, FR-009). Accept an optional name (FR-005)
-- [ ] T041 [US1] Implement the entry list check run during upload, before anything is stored, in `backend/src/app/sources/archive_check.py` (FR-008)
-- [ ] T042 [US1] Implement create, duplicate detection, naming, derived state and list in `backend/src/app/repositories/service.py` (FR-004 to FR-006). Call the archive check and delete a rejected upload
-- [ ] T043 [US7] Implement delete removing every row and temporary file, verified by a no-rows-left test, in `backend/src/app/repositories/service.py` and `backend/tests/repositories/test_delete.py` (FR-044, AC-17)
-- [ ] T044 [US1] Implement repository routes in `backend/src/app/api/repositories.py`
-- [ ] T045 [US1] Regenerate API types and build the add form (link or ZIP) with privacy and secret-removal notices and error messages in `frontend/src/features/repositories/AddRepository.tsx` (NFR-005, ES-001, ES-010)
-- [ ] T046 [US1] Build the repository list as the dashboard, with states, summaries, empty state and delete confirmation in `frontend/src/features/repositories/RepositoryList.tsx`. The delete confirmation names the repository and says sent data cannot be recalled (FR-044)
+- [X] T035 [US1] Create migration `backend/src/app/storage/migrations/001_repositories.sql` for data-model.md `repository.source_type`, `repository.source_key`, `repository.source_url`, `repository.ref`, `repository.current_version_id`, `repository.delete_requested_at`, `repository_version.id`, `repository_version.status`, `ingestion_job.kind`, `ingestion_job.status`, `ingestion_job.stage`, `ingestion_job.version_id`, `ingestion_job.error_code`, `ingestion_job.error_message`, `ingestion_job.error_details`, `ingestion_job.started_at`, `ingestion_job.finished_at`, `repository_version.indexed_at`, with the one-active-job index
+- [X] T036 [P] [US1] Define domain models in `backend/src/app/repositories/models.py` using data-model.md `repository.*`, `repository_version.*` and `ingestion_job.*`
+- [X] T037 [P] [US1] Define `GitHubRepositoryCreate`, `Repository`, `JobStatus`, `VersionSummary` and `Page` in `backend/src/app/api/schemas/repositories.py` from the API page
+- [X] T038 [US1] Implement repository storage with cursor paging in `backend/src/app/storage/repositories.py`
+- [X] T039 [P] [US1] Implement URL and ref validation in `backend/src/app/sources/github_url.py` (FR-001, FR-002)
+- [X] T040 [P] [US1] Implement streamed ZIP receipt with size cap, type check and content hash in `backend/src/app/sources/zip.py` (FR-003, FR-009). Accept an optional name (FR-005)
+- [X] T041 [US1] Implement the entry list check run during upload, before anything is stored, in `backend/src/app/sources/archive_check.py` (FR-008)
+- [X] T042 [US1] Implement create, duplicate detection, naming, derived state and list in `backend/src/app/repositories/service.py` (FR-004 to FR-006). Call the archive check and delete a rejected upload
+- [X] T043 [US7] Implement delete removing every row and temporary file, verified by a no-rows-left test, in `backend/src/app/repositories/service.py` and `backend/tests/repositories/test_delete.py` (FR-044, AC-17)
+- [X] T044 [US1] Implement repository routes in `backend/src/app/api/repositories.py`
+- [X] T045 [US1] Regenerate API types and build the add form (link or ZIP) with privacy and secret-removal notices and error messages in `frontend/src/features/repositories/AddRepository.tsx` (NFR-005, ES-001, ES-010)
+- [X] T046 [US1] Build the repository list as the dashboard, with states, summaries, empty state and delete confirmation in `frontend/src/features/repositories/RepositoryList.tsx`. The delete confirmation names the repository and says sent data cannot be recalled (FR-044)
 
 ### Validation
 
-- [ ] T047 Run all checks, exercise add and delete in the running app in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-01, AC-02)
+- [X] T047 Run all checks, exercise add and delete in the running app in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-01, AC-02)
 
 **Checkpoint**: submissions are stored as queued jobs; nothing is indexed yet.
 

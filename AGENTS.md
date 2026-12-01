@@ -6,8 +6,8 @@ point here; add shared rules here, not there.
 
 ## Current state
 
-- Phase 1 (foundation) is built in `backend/` and `frontend/`; no user story works
-  yet. The brief is in [assignment.md](assignment.md). The owner chose option 2, a
+- Phases 1 and 2 are built in `backend/` and `frontend/`: add, list and delete
+  repositories. Nothing is indexed yet. The brief is in [assignment.md](assignment.md). The owner chose option 2, a
   Codebase Intelligence Assistant.
 - The constitution is at version 2.0.1, approved by the owner. The
   [specification](specs/001-codebase-intelligence-assistant/spec.md) has been
@@ -15,8 +15,8 @@ point here; add shared rules here, not there.
 - The owner accepted the
   [technical plan](specs/001-codebase-intelligence-assistant/plan.md) and the
   [decision records](docs/decisions/index.md) on 2026-12-01.
-- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T029 are done;
-  Phase 2 is next. The owner approved the analysis on 2026-12-01. They also approved
+- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T047 are done;
+  Phase 3 (ingestion) is next. The owner approved the analysis on 2026-12-01. They also approved
   the answering service change (spec FR-052, ADR 0009).
 
 ## Priorities

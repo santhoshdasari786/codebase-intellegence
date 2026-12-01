@@ -62,6 +62,18 @@ class Database:
             with self.connect() as connection:
                 return work(connection)
 
+        return await self._on_worker(call)
+
+    async def write[T](self, work: Callable[[sqlite3.Connection], T]) -> T:
+        """Run `work` inside one write transaction on a worker thread."""
+
+        def call() -> T:
+            with self.transaction() as connection:
+                return work(connection)
+
+        return await self._on_worker(call)
+
+    async def _on_worker[T](self, call: Callable[[], T]) -> T:
         context = contextvars.copy_context()
         loop = asyncio.get_running_loop()
         return await loop.run_in_executor(self._executor, context.run, call)

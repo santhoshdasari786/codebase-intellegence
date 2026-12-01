@@ -1,7 +1,7 @@
 # Running locally
 
-Only the foundation is built: both applications start, report their health and show an
-empty repository list. Adding repositories and asking questions come in later phases.
+Repositories can be added by GitHub link or ZIP, listed and deleted. They stay queued:
+indexing and questions come in later phases.
 
 ## Requirements
 

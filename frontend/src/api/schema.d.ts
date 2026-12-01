@@ -55,6 +55,75 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/repositories": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List Repositories */
+        get: operations["list_repositories_api_v1_repositories_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/github": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Github Repository */
+        post: operations["add_github_repository_api_v1_repositories_github_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/zip": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Zip Repository */
+        post: operations["add_zip_repository_api_v1_repositories_zip_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repositories/{repository_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Repository */
+        get: operations["get_repository_api_v1_repositories__repository_id__get"];
+        put?: never;
+        post?: never;
+        /** Delete Repository */
+        delete: operations["delete_repository_api_v1_repositories__repository_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -76,6 +145,19 @@ export interface components {
          * @enum {string}
          */
         ErrorCode: "invalid_repository_url" | "repository_unavailable" | "ref_not_found" | "source_fetch_failed" | "source_rate_limited" | "invalid_archive" | "unsafe_archive" | "limit_exceeded" | "no_indexable_files" | "indexing_failed" | "indexing_interrupted" | "duplicate_repository" | "answer_service_unavailable" | "search_service_unavailable" | "not_configured" | "question_invalid" | "invalid_retry" | "unknown_endpoint" | "repository_not_ready" | "not_found" | "job_in_progress" | "model_refused" | "repository_changed" | "invalid_request" | "forbidden_request" | "internal_error";
+        /** GitHubRepositoryCreate */
+        GitHubRepositoryCreate: {
+            /**
+             * Url
+             * @example https://github.com/owner/repository
+             */
+            url: string;
+            /**
+             * Ref
+             * @description Branch, tag or commit
+             */
+            ref?: string | null;
+        };
         /** Health */
         Health: {
             /**
@@ -83,6 +165,31 @@ export interface components {
              * @constant
              */
             status: "ok";
+        };
+        /** JobStatus */
+        JobStatus: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "index" | "reindex";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "queued" | "running" | "succeeded" | "failed" | "cancelled";
+            /** Stage */
+            stage: ("fetching" | "extracting" | "discovering" | "analysing" | "chunking" | "embedding" | "publishing") | null;
+            /** Progress Done */
+            progress_done: number;
+            /** Progress Total */
+            progress_total: number;
+            error: components["schemas"]["ErrorBody"] | null;
         };
         /** Limits */
         Limits: {
@@ -101,6 +208,13 @@ export interface components {
             /** Max Question Chars */
             max_question_chars: number;
         };
+        /** Page[Repository] */
+        Page_Repository_: {
+            /** Items */
+            items: components["schemas"]["Repository"][];
+            /** Next Cursor */
+            next_cursor: string | null;
+        };
         /** Readiness */
         Readiness: {
             /** Ready */
@@ -109,6 +223,37 @@ export interface components {
             checks: {
                 [key: string]: "ok" | "failed" | "not_configured";
             };
+        };
+        /** Repository */
+        Repository: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /**
+             * Source Type
+             * @enum {string}
+             */
+            source_type: "github" | "zip";
+            /** Source Url */
+            source_url: string | null;
+            /** Ref */
+            ref: string | null;
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "queued" | "indexing" | "ready" | "failed";
+            current: components["schemas"]["VersionSummary"] | null;
+            latest_job: components["schemas"]["JobStatus"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** SystemInfo */
         SystemInfo: {
@@ -127,6 +272,38 @@ export interface components {
             supported_languages: string[];
             /** Supported Frameworks */
             supported_frameworks: string[];
+        };
+        /** VersionSummary */
+        VersionSummary: {
+            /** Revision */
+            revision: string;
+            /**
+             * Indexed At
+             * Format: date-time
+             */
+            indexed_at: string;
+            /** Languages */
+            languages: {
+                [key: string]: number;
+            };
+            /** Files Indexed */
+            files_indexed: number;
+            /** Skipped */
+            skipped: {
+                [key: string]: number;
+            };
+            /** Symbols */
+            symbols: number;
+            /** Endpoints */
+            endpoints: number;
+            /** Dependencies */
+            dependencies: number;
+            /** Redactions */
+            redactions: number;
+            /** Parse Problems */
+            parse_problems: number;
+            /** Suggested Questions */
+            suggested_questions: string[];
         };
     };
     responses: never;
@@ -239,6 +416,213 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["SystemInfo"];
                 };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    list_repositories_api_v1_repositories_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_Repository_"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_github_repository_api_v1_repositories_github_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GitHubRepositoryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Repository"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    add_zip_repository_api_v1_repositories_zip_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": {
+                    /** Format: binary */
+                    file: string;
+                    name?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Repository"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    get_repository_api_v1_repositories__repository_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Repository"];
+                };
+            };
+            /** @description Invalid request */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+            /** @description Error */
+            default: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorBody"];
+                };
+            };
+        };
+    };
+    delete_repository_api_v1_repositories__repository_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                repository_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Invalid request */
             422: {

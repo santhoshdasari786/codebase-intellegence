@@ -6,13 +6,14 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from app.api import system
+from app.api import repositories, system
 from app.api.dependencies import Container
 from app.api.security import install_security
 from app.api.static import install_web_app
 from app.core.errors import ErrorBody, install_error_handling
 from app.core.logging import configure_logging, get_logger
 from app.core.settings import Settings
+from app.repositories.service import RepositoryService
 from app.storage.database import Database
 from app.storage.migrate import migrate
 from app.system.service import SystemService
@@ -29,7 +30,10 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         database = Database(settings.data_dir / "app.db")
         await asyncio.to_thread(migrate, database)
         app.state.container = Container(
-            settings=settings, database=database, system=SystemService(settings, database)
+            settings=settings,
+            database=database,
+            system=SystemService(settings, database),
+            repositories=RepositoryService(database, settings),
         )
         log = get_logger(__name__)
         log.info("app.started", llm_provider=settings.llm_provider)
@@ -54,6 +58,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     install_error_handling(app)
     install_security(app, settings)
     app.include_router(system.router, prefix=API_PREFIX)
+    app.include_router(repositories.router, prefix=API_PREFIX)
     if settings.static_dir is not None:
         install_web_app(app, settings.static_dir)
     return app

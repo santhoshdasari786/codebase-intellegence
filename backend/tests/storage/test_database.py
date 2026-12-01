@@ -72,6 +72,23 @@ async def test_calls_run_outside_the_event_loop_thread(database: Database) -> No
     assert worker != threading.get_ident()
 
 
+async def test_a_write_on_a_worker_thread_is_one_transaction(database: Database) -> None:
+    with database.connect() as connection:
+        connection.execute("create table a (id integer)")
+
+    def insert_then_fail(connection: sqlite3.Connection) -> None:
+        connection.execute("insert into a values (1)")
+        raise RuntimeError("stop")
+
+    with pytest.raises(RuntimeError):
+        await database.write(insert_then_fail)
+    await database.write(lambda connection: connection.execute("insert into a values (2)"))
+    database.close()
+
+    with database.connect() as connection:
+        assert [row[0] for row in connection.execute("select id from a")] == [2]
+
+
 def test_checks_report_a_working_database(database: Database) -> None:
     assert database.check_database()
     assert database.check_vector_search()
