@@ -4,8 +4,9 @@
 
 **Created**: 2026-11-30
 
-**Status**: Approved by the owner on 2026-12-01, including the checklist rules. The second
-analysis decisions below were chosen by the owner the same day.
+**Status**: Approved by the owner on 2026-12-01, including the answering service decisions.
+Wrapper 0.3.2, released the same day, restored live text and Stop (FR-031, FR-034,
+SC-003) to their earlier wording. The version is now 0.3.3.
 
 **Input**: User description: "Create the complete product specification for the Codebase
 Intelligence Assistant, a full-stack conversational assistant that ingests GitHub
@@ -105,6 +106,12 @@ The owner answered grouped questions about the open checklist items.
 - GitHub code is downloaded as ZIP and its wrapper folder removed (FR-001).
 - A declined question saves no answer.
 - Only search models producing the supported vector size are accepted (FR-021).
+
+### Answering service decisions 2026-12-01
+
+- Answers use the owner's Claude subscription through the `claude-lite-llm` wrapper, version 0.3.3, by default; an Anthropic API key can be chosen by configuration (FR-052).
+- Wrapper 0.3.2 and later can send text while writing and can end a call, so both choices show live text and support Stop (FR-031, FR-034, SC-003).
+- With the subscription, the model marks its sources in the text and the application checks each marker (FR-030, FR-031).
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -337,7 +344,7 @@ delete it and confirm nothing remains.
 | ES-009 | Indexing fails or is interrupted | Marked failed, partial index not used | The stage that failed, with retry |
 | ES-010 | Duplicate repository | No second copy is made silently | Offer to open or re-index the existing one |
 | ES-011 | Answering service unavailable, slow or rate limited | Bounded retries, then stop; question kept | A clear failure with retry; explorers still work |
-| ES-012 | Answering service not configured | Questions are blocked | What setting is missing, without showing secrets |
+| ES-012 | Answering service not configured or not signed in | Questions are blocked | What setting or sign-in is missing, without showing secrets |
 | ES-013 | No relevant evidence | No generated claim about the code | "Not enough evidence", the closest files if any, and tips for asking another way |
 | ES-014 | Answer has invalid or missing citations | Invalid ones removed; uncited statements marked; replaced if none is valid | Verified citations with unsupported parts marked, or "not enough evidence" |
 | ES-015 | Question is empty or too long | Not processed | The limit |
@@ -541,8 +548,8 @@ delete it and confirm nothing remains.
   usage, estimated cost and timing, all linked by one reference. Secrets, file content and
   answers MUST NOT appear in logs; question text MAY appear only at debug level.
 - **FR-047**: The system MUST report whether it is running, and separately whether it is
-  ready: its data store is usable, its search component is loaded and the settings needed for
-  external services are present. The report MUST name the failed check. It MUST NOT call
+  ready: its data store is usable, its search component is loaded and the settings and programs
+  needed for external services are present. The report MUST name the failed check. It MUST NOT call
   external services; their failures are reported where they occur (ES-011, ES-019).
 
 **Answer transparency**
@@ -558,6 +565,15 @@ delete it and confirm nothing remains.
   estimated cost calculated from configured prices, show both in "How this was found"
   labelled as an estimate, and log them. Where a price is not configured, usage MUST be
   shown without a cost. A saved estimate MUST NOT be recalculated when prices change.
+  For a subscription the estimate is what the same usage would cost at list prices, not a
+  charge, and MUST be labelled so.
+
+**Answering service**
+
+- **FR-052**: Configuration MUST choose how answers are produced: the user's Claude
+  subscription (default) or an Anthropic API key. Both MUST give the same outcomes and the
+  same citation checks. Either way the model MUST have no tools, and personal settings,
+  extensions or instruction files on the machine MUST NOT affect a call.
 
 **Resilience and guidance**
 
@@ -599,6 +615,7 @@ apply as well.
 | AC-21 | FR-049 | Saved usage matches what the services reported; the estimate follows the configured prices; a missing price shows usage only | Unit test |
 | AC-22 | FR-050 | With the search service failing, indexing fails safely and a question is answered or declined with the limited-search notice | Unit test, manual check |
 | AC-23 | FR-051 | Suggestions come only from indexed facts, number at most four, are omitted when there is nothing to base them on, and are not sent until the user sends them | Unit test, manual check |
+| AC-24 | FR-052 | Each answering choice produces checked answers; calls carry no tools or personal settings; an unusable choice names what is missing | Unit test, manual check |
 
 ### Non-Functional Requirements
 
@@ -620,7 +637,9 @@ apply as well.
 - **NFR-005 Privacy**: Repository code and questions MAY be sent to an external AI service.
   When the configured setup does so, users are told before indexing. Secrets are removed
   first and only what is needed to build search data or answer is sent. The notice appears
-  beside the form for adding a repository and needs no tick box.
+  beside the form for adding a repository and needs no tick box. The documentation MUST say
+  that how the answering service keeps and uses data depends on whether a subscription or an
+  API key is used.
 - **NFR-006 Usability**: Loading, empty, error and success states exist on every view.
   Layouts are usable at desktop and tablet widths. At 375 pixels wide, text is readable
   without sideways page scrolling, though code blocks may scroll and some controls may need a

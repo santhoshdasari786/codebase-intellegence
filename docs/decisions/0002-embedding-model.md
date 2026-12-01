@@ -46,6 +46,16 @@ storage and training use for zero-day retention on its hosted endpoints. A third
 page says opting out needs a payment method on the account. Turn the opt-out on before
 indexing private code. The application shows this notice before indexing.
 
+## Endpoint
+
+The owner uses the same models through MongoDB's Embedding and Reranking API, with a model
+API key (`VOYAGE_APIKEY`) and the host in `VOYAGE_ENDPOINT` (`ai.mongodb.com`). Its
+[documentation](https://www.mongodb.com/docs/voyageai/api-reference/overview/), read on
+2026-12-01, lists `voyage-code-4` and `rerank-3`, and limits a free trial without a payment
+method to 3 requests and 10,000 tokens a minute, far too slow for indexing a real
+repository. Data terms are those of the MongoDB service; check them, including training
+opt-out, before indexing private code.
+
 ## Python and FastAPI integration
 
 The `voyageai` async client sits behind an `Embedder` interface. Indexing sends batches

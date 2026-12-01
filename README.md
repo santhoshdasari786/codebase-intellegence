@@ -22,7 +22,7 @@ So far there are documents only. No application code has been written.
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
 | [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Generated, not started |
-| Analyze | Run twice, findings addressed; approved by me on 2026-12-01 |
+| Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
 | Build and verify | Not started |
 
 ## Setup
@@ -35,8 +35,8 @@ uvx --with mkdocs-material mkdocs serve           # http://127.0.0.1:8000
 uvx --with mkdocs-material mkdocs build --strict
 ```
 
-The target setup (Python through uv, Node, Docker, and API keys for Anthropic and
-Voyage) is described in [running locally](docs/operations/running.md). The choices
+The target setup (Python through uv, Node, Docker, a Voyage model API
+key, and a Claude subscription or an Anthropic API key) is described in [running locally](docs/operations/running.md). The choices
 behind them are in the [decision records](docs/decisions/index.md).
 
 ## Ways of working
@@ -130,6 +130,7 @@ From the specification and the plan.
 - Stored code is not encrypted by the app and relies on the computer's disk
   encryption. I accepted this on 2026-12-01.
 - Secret removal uses pattern rules and will miss unusual secrets.
+- The subscription setting is for my own local use. Others should use an API key.
 - Desktop first. Phones can read the app but some controls may need a wider screen.
 - Deleting a repository cannot recall data already sent to outside services.
 - A missed quality target is reported here and does not block delivery.
@@ -169,6 +170,14 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: claude-lite-llm 0.3.3 became available and I asked for it to be applied
+  and committed. The app no longer needs to override parts of the wrapper.
+- 2026-12-01: I approved the answering service changes and released
+  claude-lite-llm 0.3.2. The documents now use 0.3.2.
+- 2026-12-01: I asked for answers to use my Claude subscription through my
+  claude-lite-llm wrapper instead of an API key, and for Voyage through its MongoDB
+  endpoint. Asked how, I chose to use wrapper 0.3.1 as it is, to have source markers
+  checked by code, and to also support an API key chosen by setting.
 - 2026-12-01: I approved the analysis and asked for the first commit of the
   planning documents.
 - 2026-12-01: I ran `analyze` again and answered its findings as questions. I

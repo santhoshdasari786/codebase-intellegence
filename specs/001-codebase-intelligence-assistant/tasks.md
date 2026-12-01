@@ -61,10 +61,10 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 - [ ] T021 Implement layout, routes, query client and shared loading, empty and error components in `frontend/src/app/` and `frontend/src/components/`
 - [ ] T022 Write API client tests (typed errors, error bodies, aborts) in `frontend/tests/api/client.test.ts`
 - [ ] T023 Add type generation from OpenAPI and a typed API client in `frontend/src/api/client.ts` and `frontend/package.json`
-- [ ] T024 Create the two-stage image, non-root, one server process, port published on 127.0.0.1 with a data volume in `Dockerfile`, `compose.yaml` and `.dockerignore` (NFR-010)
+- [ ] T024 Create the two-stage image with the Claude Code CLI at a pinned version, non-root, one server process, port published on 127.0.0.1 with a data volume in `Dockerfile`, `compose.yaml` and `.dockerignore` (NFR-010, FR-052)
 - [ ] T025 Add the development compose file with live reload and ports on 127.0.0.1 in `compose.dev.yaml` (NFR-010)
-- [ ] T026 [OWNER] Provide API keys in a local `.env` and turn on the Voyage training opt-out
-- [ ] T027 Measure citation block token overhead, first-text latency and provider rate limits with a throwaway script, and record results in `docs/decisions/0001-llm-provider-and-model.md` and `docs/decisions/0002-embedding-model.md` (SC-002, SC-003)
+- [ ] T026 [OWNER] Put the Voyage model API key and either a Claude subscription token or an Anthropic API key in `.env`, and check both services' data settings
+- [ ] T027 With throwaway scripts, check subscription sign-in and isolation, marker compliance, time to first text and completion, that stop ends the process, reported stop reasons, Voyage rate limits and client base URL, and API citation token overhead if a key exists; record results in `docs/decisions/0009-claude-subscription-access.md` and `docs/decisions/0002-embedding-model.md` (SC-002, SC-003, FR-052)
 
 ### Validation
 
@@ -243,41 +243,46 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 - [ ] T111 [P] [US2] Write rerank, kept exact definitions, evidence gate and limited search tests in `backend/tests/retrieval/test_rerank_gate.py` (AC-12, AC-22). Cover an embedding model mismatch and search timeouts (FR-021, NFR-003)
 - [ ] T112 [P] [US2] Write context budget, merging, history, line map and facts-as-evidence tests in `backend/tests/answering/test_context.py` (AC-11). Cover the history-trimmed flag
 - [ ] T113 [P] [US2] Write citation mapping and outcome tests for every row of the check table, invalid ranges and stale versions in `backend/tests/answering/test_citations.py` (AC-12, ES-014). Cover General note paragraphs with and without repository names (FR-029)
-- [ ] T114 [P] [US2] Write model adapter tests with a faked client: streaming, citations, usage, refusal, retries, missing key in `backend/tests/providers/test_llm.py` (ES-011, ES-012)
-- [ ] T115 [P] [US2] Write prompt injection tests: evidence only in documents, no tools, instructions not revealed in `backend/tests/answering/test_injection.py` (AC-13)
-- [ ] T116 [P] [US6] Write conversation, rename, saving, stop, retry, concurrent answer, trace and cost tests in `backend/tests/conversations/test_service.py` (AC-16, AC-20, AC-21)
-- [ ] T117 [P] [US2] Write API tests for conversation routes, message paging, event order, invalid retry, unknown endpoint, errors and trace in `backend/tests/api/test_conversations.py` (AC-14). Cover the page limit maximum of 100 and access across repositories (FR-026)
-- [ ] T118 [P] [US2] Write question service tests: stages, weak evidence skips the model, stop, retry, provider failures and shutdown of open streams in `backend/tests/answering/test_service.py` (AC-12, AC-14, AC-22). Cover deletion and version change during an answer, declined answers and timeouts (ES-020, ES-022)
-- [ ] T119 [P] Write evaluation scoring tests for each metric on known inputs in `backend/tests/evals/test_scoring.py` (NFR-009)
-- [ ] T120 [P] [US7] Write startup recovery tests: pending questions become stopped and marked repositories are deleted in `backend/tests/jobs/test_startup_recovery.py` (FR-044)
+- [ ] T114 [P] [US2] Write API adapter tests with a faked client: streaming, citations, usage, refusal, retries, missing key in `backend/tests/providers/test_claude_api.py` (ES-011, ES-012, AC-24)
+- [ ] T115 [P] [US2] Write subscription adapter tests with a faked process: isolation options, both API key variables absent from the call, effort, empty working folder, streaming, structured rewrite, successful answers containing "unauthorized" or "session limit", sign-in and limit errors, first text and total timeouts, stop ending the process, a stream with no final result, missing program in `backend/tests/providers/test_claude_subscription.py` (FR-052, AC-24, ES-011, ES-012)
+- [ ] T116 [P] [US2] Write marker parser tests: valid, malformed, unknown source, out-of-range, in-code and split-across-chunk markers in `backend/tests/answering/test_markers.py` (FR-030, FR-031, AC-12)
+- [ ] T117 [P] [US2] Write prompt injection tests: evidence only in documents, no tools, instructions not revealed in `backend/tests/answering/test_injection.py` (AC-13)
+- [ ] T118 [P] [US6] Write conversation, rename, saving, stop, retry, concurrent answer, trace and cost tests in `backend/tests/conversations/test_service.py` (AC-16, AC-20, AC-21)
+- [ ] T119 [P] [US2] Write API tests for conversation routes, message paging, event order, invalid retry, unknown endpoint, errors and trace in `backend/tests/api/test_conversations.py` (AC-14). Cover the page limit maximum of 100 and access across repositories (FR-026)
+- [ ] T120 [P] [US2] Write question service tests: stages, weak evidence skips the model, stop, retry, provider failures and shutdown of open streams in `backend/tests/answering/test_service.py` (AC-12, AC-14, AC-22). Cover deletion and version change during an answer, declined answers and timeouts (ES-020, ES-022)
+- [ ] T121 [P] Write evaluation scoring tests for each metric on known inputs in `backend/tests/evals/test_scoring.py` (NFR-009)
+- [ ] T122 [P] [US7] Write startup recovery tests: pending questions become stopped and marked repositories are deleted in `backend/tests/jobs/test_startup_recovery.py` (FR-044)
 
 ### Implementation
 
-- [ ] T121 [US2] Define `AnswerModel` and the Claude adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/llm.py`
-- [ ] T122 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)
-- [ ] T123 [P] [US2] Implement exact and keyword retrieval in `backend/src/app/retrieval/keyword.py` (FR-022)
-- [ ] T124 [P] [US2] Implement vector retrieval in `backend/src/app/retrieval/semantic.py` (FR-023)
-- [ ] T125 [US2] Implement rank fusion, metadata filters, server-set version and endpoint, dependency and import facts and the chosen endpoint's source in `backend/src/app/retrieval/hybrid.py` (FR-024 to FR-027)
-- [ ] T126 [US2] Implement `Reranker` (Voyage and pass-through), evidence gate, closest files, rule-based tips and limited search in `backend/src/app/retrieval/rerank.py` (FR-032, FR-050, ES-013)
-- [ ] T127 [US2] Implement context construction and versioned prompts in `backend/src/app/answering/context.py` and `backend/src/app/answering/prompts/` (FR-029, FR-033, NFR-011)
-- [ ] T128 [US2] Implement the pure citation checker and outcomes in `backend/src/app/answering/citations.py` (FR-030, FR-031)
-- [ ] T129 [US2] Implement the trace collector and cost estimate in `backend/src/app/conversations/trace.py` (FR-048, FR-049)
-- [ ] T130 [US2] Implement the question service with stages, stop and retry in `backend/src/app/answering/service.py` (FR-034)
-- [ ] T131 [US6] Create migration `backend/src/app/storage/migrations/005_conversations.sql` and storage in `backend/src/app/storage/conversations.py` for data-model.md `conversation.title` (1 to 200 per API), `message.role`, `message.status`, `message.outcome`, `message.version_id`, `message.model`, `message.prompt_version`, `message.search_limited`, `message.history_trimmed`, `message.content`, `message.tips`, `message.truncated`, `citation.line_start`, `citation.line_end`, `citation.version_id`, `answer_trace.citation_check`, `answer_trace.estimated_cost_usd`
-- [ ] T132 [US6] Define conversation, message, citation, question and trace models in `backend/src/app/api/schemas/conversations.py` from the API page
-- [ ] T133 [US6] Implement conversations, history, title default, rename, delete, one answer at a time, stale citations in `backend/src/app/conversations/service.py` (FR-040, FR-041, FR-043)
-- [ ] T134 [US2] Implement conversation routes, paged messages, server-sent events closed on shutdown, `endpoint_id` and `retry_of` checks, 2,000 character limit and trace route in `backend/src/app/api/conversations.py` (ES-015, ES-016)
-- [ ] T135 [US7] Implement startup recovery of pending questions and requested deletions in `backend/src/app/jobs/recovery.py` (FR-044)
+- [ ] T123 [US2] Define `AnswerModel`, its Pydantic events and provider selection in `backend/src/app/providers/llm.py` (FR-052)
+- [ ] T124 [US2] Implement the subscription adapter on `ClaudeClient` with the handling in decision 0009, pinning `claude-lite-llm==0.3.3` in `backend/src/app/providers/claude_subscription.py` (FR-052, FR-034)
+- [ ] T125 [US2] Implement the streaming marker parser in `backend/src/app/answering/markers.py` (FR-030, FR-031)
+- [ ] T126 [P] [US2] Implement the API adapter (stream, citations, structured rewrite, refusal fallback, usage) in `backend/src/app/providers/claude_api.py` (FR-052)
+- [ ] T127 [US2] Define `SearchPlan` and `RetrievalResult` and implement the planner, including `endpoint_id` context in `backend/src/app/retrieval/planner.py` (FR-025, FR-028)
+- [ ] T128 [P] [US2] Implement exact and keyword retrieval in `backend/src/app/retrieval/keyword.py` (FR-022)
+- [ ] T129 [P] [US2] Implement vector retrieval in `backend/src/app/retrieval/semantic.py` (FR-023)
+- [ ] T130 [US2] Implement rank fusion, metadata filters, server-set version and endpoint, dependency and import facts and the chosen endpoint's source in `backend/src/app/retrieval/hybrid.py` (FR-024 to FR-027)
+- [ ] T131 [US2] Implement `Reranker` (Voyage and pass-through), evidence gate, closest files, rule-based tips and limited search in `backend/src/app/retrieval/rerank.py` (FR-032, FR-050, ES-013)
+- [ ] T132 [US2] Implement context construction and versioned prompts in `backend/src/app/answering/context.py` and `backend/src/app/answering/prompts/` (FR-029, FR-033, NFR-011)
+- [ ] T133 [US2] Implement the pure citation checker and outcomes in `backend/src/app/answering/citations.py` (FR-030, FR-031)
+- [ ] T134 [US2] Implement the trace collector and cost estimate in `backend/src/app/conversations/trace.py` (FR-048, FR-049)
+- [ ] T135 [US2] Implement the question service with stages, stop and retry in `backend/src/app/answering/service.py` (FR-034)
+- [ ] T136 [US6] Create migration `backend/src/app/storage/migrations/005_conversations.sql` and storage in `backend/src/app/storage/conversations.py` for data-model.md `conversation.title` (1 to 200 per API), `message.role`, `message.status`, `message.outcome`, `message.version_id`, `message.model`, `message.prompt_version`, `message.search_limited`, `message.history_trimmed`, `message.content`, `message.tips`, `message.truncated`, `citation.line_start`, `citation.line_end`, `citation.version_id`, `answer_trace.citation_check`, `answer_trace.estimated_cost_usd`
+- [ ] T137 [US6] Define conversation, message, citation, question and trace models in `backend/src/app/api/schemas/conversations.py` from the API page
+- [ ] T138 [US6] Implement conversations, history, title default, rename, delete, one answer at a time, stale citations in `backend/src/app/conversations/service.py` (FR-040, FR-041, FR-043)
+- [ ] T139 [US2] Implement conversation routes, paged messages, server-sent events closed on shutdown, `endpoint_id` and `retry_of` checks, 2,000 character limit and trace route in `backend/src/app/api/conversations.py` (ES-015, ES-016)
+- [ ] T140 [US7] Implement startup recovery of pending questions and requested deletions in `backend/src/app/jobs/recovery.py` (FR-044)
 
 ### Trial evaluation
 
-- [ ] T136 Create at least 30 evaluation questions (8 unanswerable) over two pinned repositories and 10 injection cases in `backend/evals/questions/` (SC-005 to SC-009)
-- [ ] T137 Implement the evaluation runner reporting retrieval and answer metrics, latency, tokens and cost in `backend/evals/run.py` (NFR-009)
-- [ ] T138 [US2] Run trial evaluations, choose a fair starting `EVIDENCE_MIN_SCORE` from the scores of answerable and unanswerable questions, and record it with the evidence in `docs/reference/configuration.md`, `.env.example` and `backend/evals/reports/` (SC-008)
+- [ ] T141 Create at least 30 evaluation questions (8 unanswerable) over two pinned repositories and 10 injection cases in `backend/evals/questions/` (SC-005 to SC-009)
+- [ ] T142 Implement the evaluation runner reporting retrieval and answer metrics, latency, tokens and cost in `backend/evals/run.py` (NFR-009)
+- [ ] T143 [US2] Run trial evaluations, choose a fair starting `EVIDENCE_MIN_SCORE` from the scores of answerable and unanswerable questions, and record it with the evidence in `docs/reference/configuration.md`, `.env.example` and `backend/evals/reports/` (SC-008)
 
 ### Validation
 
-- [ ] T139 Run all checks, ask a sample of the question set by hand through the API with real providers, confirm one trace id covers retrieval to check, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-09 to AC-14, AC-19 to AC-22)
+- [ ] T144 Run all checks, ask a sample of the question set by hand through the API with real providers, confirm one trace id covers retrieval to check, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-09 to AC-14, AC-19 to AC-22)
 
 **Checkpoint**: answers work end to end through the API.
 
@@ -289,24 +294,24 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 **Independent test**: Each story below can be exercised in the browser on its own.
 
-- [ ] T140 Regenerate API types in `frontend/src/api/schema.ts`
-- [ ] T141 [P] [US2] Write code view tests (line numbers, highlight, large file, no script execution) in `frontend/tests/components/CodeView.test.tsx`, then build it with highlighting and virtual scrolling in `frontend/src/components/CodeView.tsx` (FR-035, SC-012)
-- [ ] T142 [P] [US2] Write event stream reader tests (split chunks, error, abort) in `frontend/tests/api/sse.test.ts`, then implement `frontend/src/api/sse.ts`
-- [ ] T143 [P] [US2] Build safe markdown with raw HTML, images and automatic links off, tested with hostile content in `frontend/src/components/Markdown.tsx` and `frontend/tests/components/Markdown.test.tsx` (FR-035, AC-13)
-- [ ] T144 [US2] Write chat state tests for every answer state and suggested questions in `frontend/tests/features/chat/Chat.test.tsx` (AC-12, AC-14, AC-23)
-- [ ] T145 [US2] Build chat with streaming, unverified marking, stop, retry, filters, outcomes, unsupported marking, tips, limited search notice and suggested questions in `frontend/src/features/chat/Chat.tsx` (FR-025, FR-031, FR-032, FR-050). Show the history-trimmed notice and General note paragraphs (FR-029)
-- [ ] T146 [US2] Build citation navigation, source panel, narrow screen sheet and stale excerpt with tests in `frontend/src/features/chat/SourcePanel.tsx` and `frontend/tests/features/chat/SourcePanel.test.tsx` (FR-039, FR-043). The panel takes focus, closes with Escape and returns focus (NFR-007)
-- [ ] T147 [US2] Build the "How this was found" panel with usage and estimated cost, with tests, in `frontend/src/features/chat/AnswerTrace.tsx` and `frontend/tests/features/chat/AnswerTrace.test.tsx` (AC-20, AC-21)
-- [ ] T148 [US6] Build conversation list, start, open, continue, rename, delete and loading older messages, with tests, in `frontend/src/features/chat/Conversations.tsx` and `frontend/tests/features/chat/Conversations.test.tsx` (AC-16)
-- [ ] T149 [P] [US3] Build tree, file view, symbols, name search and empty states, with tests, in `frontend/src/features/explorer/Explorer.tsx` and `frontend/tests/features/explorer/Explorer.test.tsx` (FR-036, AC-15)
-- [ ] T150 [P] [US4] Build the API explorer with filters, source opening, ask about endpoint and none-found state, with tests, in `frontend/src/features/endpoints/Endpoints.tsx` and `frontend/tests/features/endpoints/Endpoints.test.tsx` (FR-037, AC-15)
-- [ ] T151 [P] [US5] Build packages and per-file imports with unresolved marking, with tests, in `frontend/src/features/dependencies/Dependencies.tsx` and `frontend/tests/features/dependencies/Dependencies.test.tsx` (FR-038, AC-15)
-- [ ] T152 [US7] Write tests, then add re-index (including new ZIP), failure with old version kept, earlier-version notices and delete to `frontend/src/features/repositories/RepositoryList.tsx` and `RepositoryOverview.tsx` with `frontend/tests/features/repositories/Lifecycle.test.tsx` (AC-17)
-- [ ] T153 Review keyboard use, focus, live status announcements, contrast and desktop, tablet and phone layouts in a browser, and fix findings in `frontend/src/` (NFR-006, NFR-007). Phones need readable text only, as in NFR-006
+- [ ] T145 Regenerate API types in `frontend/src/api/schema.ts`
+- [ ] T146 [P] [US2] Write code view tests (line numbers, highlight, large file, no script execution) in `frontend/tests/components/CodeView.test.tsx`, then build it with highlighting and virtual scrolling in `frontend/src/components/CodeView.tsx` (FR-035, SC-012)
+- [ ] T147 [P] [US2] Write event stream reader tests (split chunks, error, abort) in `frontend/tests/api/sse.test.ts`, then implement `frontend/src/api/sse.ts`
+- [ ] T148 [P] [US2] Build safe markdown with raw HTML, images and automatic links off, tested with hostile content in `frontend/src/components/Markdown.tsx` and `frontend/tests/components/Markdown.test.tsx` (FR-035, AC-13)
+- [ ] T149 [US2] Write chat state tests for every answer state and suggested questions in `frontend/tests/features/chat/Chat.test.tsx` (AC-12, AC-14, AC-23)
+- [ ] T150 [US2] Build chat with streaming, unverified marking, stop, retry, filters, outcomes, unsupported marking, tips, limited search notice and suggested questions in `frontend/src/features/chat/Chat.tsx` (FR-025, FR-031, FR-032, FR-050). Show the history-trimmed notice and General note paragraphs (FR-029)
+- [ ] T151 [US2] Build citation navigation, source panel, narrow screen sheet and stale excerpt with tests in `frontend/src/features/chat/SourcePanel.tsx` and `frontend/tests/features/chat/SourcePanel.test.tsx` (FR-039, FR-043). The panel takes focus, closes with Escape and returns focus (NFR-007)
+- [ ] T152 [US2] Build the "How this was found" panel with usage and estimated cost, with tests, in `frontend/src/features/chat/AnswerTrace.tsx` and `frontend/tests/features/chat/AnswerTrace.test.tsx` (AC-20, AC-21)
+- [ ] T153 [US6] Build conversation list, start, open, continue, rename, delete and loading older messages, with tests, in `frontend/src/features/chat/Conversations.tsx` and `frontend/tests/features/chat/Conversations.test.tsx` (AC-16)
+- [ ] T154 [P] [US3] Build tree, file view, symbols, name search and empty states, with tests, in `frontend/src/features/explorer/Explorer.tsx` and `frontend/tests/features/explorer/Explorer.test.tsx` (FR-036, AC-15)
+- [ ] T155 [P] [US4] Build the API explorer with filters, source opening, ask about endpoint and none-found state, with tests, in `frontend/src/features/endpoints/Endpoints.tsx` and `frontend/tests/features/endpoints/Endpoints.test.tsx` (FR-037, AC-15)
+- [ ] T156 [P] [US5] Build packages and per-file imports with unresolved marking, with tests, in `frontend/src/features/dependencies/Dependencies.tsx` and `frontend/tests/features/dependencies/Dependencies.test.tsx` (FR-038, AC-15)
+- [ ] T157 [US7] Write tests, then add re-index (including new ZIP), failure with old version kept, earlier-version notices and delete to `frontend/src/features/repositories/RepositoryList.tsx` and `RepositoryOverview.tsx` with `frontend/tests/features/repositories/Lifecycle.test.tsx` (AC-17)
+- [ ] T158 Review keyboard use, focus, live status announcements, contrast and desktop, tablet and phone layouts in a browser, and fix findings in `frontend/src/` (NFR-006, NFR-007). Phones need readable text only, as in NFR-006
 
 ### Validation
 
-- [ ] T154 Run all frontend and backend checks, walk quickstart scenarios 1 to 11 and 13 to 16 in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-15, SC-001, SC-012)
+- [ ] T159 Run all frontend and backend checks, walk quickstart scenarios 1 to 11 and 13 to 16 in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-15, SC-001, SC-012)
 
 **Checkpoint**: all seven stories usable in the app.
 
@@ -314,22 +319,22 @@ deferred by constitution 2.0.1 and listed without checkboxes in Phase 8.
 
 ## Phase 8: Quality
 
-- [ ] T155 [P] Review pytest coverage against the table in `docs/quality/testing.md` and add missing unit tests in `backend/tests/`
-- [ ] T156 [P] Review Vitest component coverage against `docs/quality/testing.md` and add missing tests in `frontend/tests/`
-- [ ] T157 Tune chunk size and `EVIDENCE_MIN_SCORE` on half the questions and report on the other half in `backend/evals/reports/` (AC-09, SC-006, SC-008)
-- [ ] T158 [OWNER] Judge answer correctness against the source in `backend/evals/reports/` (SC-007). Use the rubric in `docs/quality/evaluation.md`
-- [ ] T159 Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 and record the result in `docs/decisions/0001-llm-provider-and-model.md` (SC-003)
-- [ ] T160 Validate citations across the evaluation run: every selectable and saved current citation resolves; record in `backend/evals/reports/` (SC-004, AC-12)
-- [ ] T161 Run the security pass (unsafe archives, planted secrets in views, answers, logs and outbound requests, injection, hostile markdown, foreign origin) and record it in `docs/operations/security.md` (AC-03, AC-04, AC-13, AC-18)
-- [ ] T162 [P] Run `pip-audit` on the exported lock file and `npm audit`, fix critical and high findings, record the rest in `README.md` (NFR-004)
-- [ ] T163 Run Ruff lint and format check and strict Pyright in `backend/` with no unexplained ignores
-- [ ] T164 [P] Run ESLint, Prettier check and TypeScript check in `frontend/`
-- [ ] T165 Validate the production build and containers from a clean checkout with no cached data using `compose.yaml` (NFR-010)
-- [ ] T166 Check capacity with 10 repositories including one at the file limit and record timings in `docs/quality/evaluation.md` (NFR-002, NFR-001)
+- [ ] T160 [P] Review pytest coverage against the table in `docs/quality/testing.md` and add missing unit tests in `backend/tests/`
+- [ ] T161 [P] Review Vitest component coverage against `docs/quality/testing.md` and add missing tests in `frontend/tests/`
+- [ ] T162 Tune chunk size and `EVIDENCE_MIN_SCORE` on half the questions and report on the other half in `backend/evals/reports/` (AC-09, SC-006, SC-008)
+- [ ] T163 [OWNER] Judge answer correctness against the source in `backend/evals/reports/` (SC-007). Use the rubric in `docs/quality/evaluation.md`
+- [ ] T164 Compare Opus 5.5, Sonnet 5.5 and Haiku 5.5 and record the result in `docs/decisions/0001-llm-provider-and-model.md` (SC-003)
+- [ ] T165 Validate citations across the evaluation run: every selectable and saved current citation resolves; record in `backend/evals/reports/` (SC-004, AC-12)
+- [ ] T166 Run the security pass (unsafe archives, planted secrets in views, answers, logs and outbound requests, injection, hostile markdown, foreign origin) and record it in `docs/operations/security.md` (AC-03, AC-04, AC-13, AC-18)
+- [ ] T167 [P] Run `pip-audit` on the exported lock file and `npm audit`, fix critical and high findings, record the rest in `README.md` (NFR-004)
+- [ ] T168 Run Ruff lint and format check and strict Pyright in `backend/` with no unexplained ignores
+- [ ] T169 [P] Run ESLint, Prettier check and TypeScript check in `frontend/`
+- [ ] T170 Validate the production build and containers from a clean checkout with no cached data using `compose.yaml` (NFR-010)
+- [ ] T171 Check capacity with 10 repositories including one at the file limit and record timings in `docs/quality/evaluation.md` (NFR-002, NFR-001)
 
 ### Validation
 
-- [ ] T167 Run every check with output shown, all quickstart scenarios, log trace and success criteria report, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (SC-001 to SC-012)
+- [ ] T172 Run every check with output shown, all quickstart scenarios, log trace and success criteria report, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (SC-001 to SC-012)
 
 ### Deferred: not executable
 
@@ -347,22 +352,22 @@ Starting one needs a constitution amendment, then a task with a checkbox.
 
 ## Phase 9: Documentation and delivery
 
-- [ ] T168 [P] Verify navigation, diagrams in the Material theme and the strict build in `mkdocs.yml`
-- [ ] T169 [P] Update the high-level design, stages and every low-level design to match the code in `docs/architecture/`
-- [ ] T170 [P] Update retrieval, prompts, guardrails and measured quality in `docs/architecture/retrieval-and-answers.md` and `docs/quality/evaluation.md`
-- [ ] T171 [P] Update decision records with measured results and any changed choice in `docs/decisions/`
-- [ ] T172 [P] Reconcile endpoints and schemas with the generated OpenAPI document in `docs/reference/api.md`, `docs/reference/data-model.md` and `docs/reference/configuration.md`
-- [ ] T173 Write setup, run, test and backup instructions, verified on a clean machine, in `docs/operations/running.md` and `README.md` (brief item a, NFR-012)
-- [ ] T174 [P] List facts and open questions on production, scaling and cloud deployment, without answering for the owner, in `docs/operations/productionisation.md` and add it to `mkdocs.yml`
-- [ ] T175 [OWNER] Write brief items b to h in `README.md` in your own words, including productionisation (item c)
-- [ ] T176 Update summary, status, limits, skipped work and notes in `README.md` (item i is the owner's check)
-- [ ] T177 [P] Capture screenshots of each screen into `docs/assets/screenshots/` and link them from `README.md`
-- [ ] T178 [OWNER] Record a short demo video if time permits and link it from `README.md`
+- [ ] T173 [P] Verify navigation, diagrams in the Material theme and the strict build in `mkdocs.yml`
+- [ ] T174 [P] Update the high-level design, stages and every low-level design to match the code in `docs/architecture/`
+- [ ] T175 [P] Update retrieval, prompts, guardrails and measured quality in `docs/architecture/retrieval-and-answers.md` and `docs/quality/evaluation.md`
+- [ ] T176 [P] Update decision records with measured results and any changed choice in `docs/decisions/`
+- [ ] T177 [P] Reconcile endpoints and schemas with the generated OpenAPI document in `docs/reference/api.md`, `docs/reference/data-model.md` and `docs/reference/configuration.md`
+- [ ] T178 Write setup, run, test and backup instructions, verified on a clean machine, in `docs/operations/running.md` and `README.md` (brief item a, NFR-012)
+- [ ] T179 [P] List facts and open questions on production, scaling and cloud deployment, without answering for the owner, in `docs/operations/productionisation.md` and add it to `mkdocs.yml`
+- [ ] T180 [OWNER] Write brief items b to h in `README.md` in your own words, including productionisation (item c)
+- [ ] T181 Update summary, status, limits, skipped work and notes in `README.md` (item i is the owner's check)
+- [ ] T182 [P] Capture screenshots of each screen into `docs/assets/screenshots/` and link them from `README.md`
+- [ ] T183 [OWNER] Record a short demo video if time permits and link it from `README.md`
 
 ### Validation
 
-- [ ] T179 Check every item a to i in `assignment.md` is covered, run all checks and `mkdocs build --strict`, and report anything incomplete in `README.md`
-- [ ] T180 [OWNER] Review the final submission in `README.md`, then approve commit and push
+- [ ] T184 Check every item a to i in `assignment.md` is covered, run all checks and `mkdocs build --strict`, and report anything incomplete in `README.md`
+- [ ] T185 [OWNER] Review the final submission in `README.md`, then approve commit and push
 
 ---
 

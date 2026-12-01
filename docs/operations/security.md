@@ -23,10 +23,15 @@
 | --- | --- |
 | GitHub | Repository name and ref |
 | Voyage | Redacted code pieces and questions |
-| Anthropic | Redacted evidence, conversation text and questions |
+| Anthropic, by subscription or API | Redacted evidence, conversation text and questions |
+
+Data handling differs between the subscription and the API
+([0009](../decisions/0009-claude-subscription-access.md)). Voyage is reached through MongoDB.
 
 ## Known gaps
 
+- With the subscription, the system prompt (no repository content) is visible to other
+  processes on the machine during a call.
 - No authentication (single local user).
 - The database is not encrypted by the application; use disk encryption. The owner
   accepted this exception on 2026-12-01.

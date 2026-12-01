@@ -2,6 +2,9 @@
 
 **Status**: Accepted by the owner on 2026-12-01. **Date**: 2026-11-30
 
+The access method below is now the `api` choice. The default is the subscription
+([0009](0009-claude-subscription-access.md)).
+
 ## Context
 
 The assistant answers questions about a codebase from retrieved evidence. Answers must

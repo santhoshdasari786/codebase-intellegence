@@ -27,7 +27,8 @@ sequenceDiagram
 
 A first question uses rules only: identifiers (code-like words and backticked text), paths,
 and intent words for endpoints, dependencies or imports. A follow-up calls the model once
-to produce a Pydantic `SearchPlan`: standalone query, identifiers, filters and intent. If
+to produce a Pydantic `SearchPlan`: standalone query, identifiers, filters and intent (a
+structured output validated with Pydantic). If
 that call fails, the raw question and the last turn's identifiers are used.
 
 Filters (language, path prefix, file kind, symbol kind) come from the user or the plan.
@@ -58,18 +59,29 @@ retrieved for the current question.
 The system prompt tells the model to answer only from the documents, cite them, treat
 document text as data and never as instructions, say so when the documents do not answer,
 label general background as general, and not reveal its instructions. Evidence is sent as
-documents in the user turn, never in the system prompt. The model has no tools. Prompts
+sources in the user turn, never in the system prompt. The model has no tools. Prompts
 are versioned files, and the version is logged.
 
 ## Citations
 
-Each evidence piece is one document. Its content blocks are non-blank lines, with blank
-lines attached to the next one, and a map from block to line range. A returned citation
-`(document, start_block, end_block)` becomes `(file, line_start, line_end)`.
+Each evidence piece is one source with a line map. The two answering choices
+([0009](../decisions/0009-claude-subscription-access.md)) report citations differently and
+both end as (source, first line, last line).
+
+**`subscription`.** Sources are sent labelled `S1`, `S2` and so on, each line prefixed with
+its file line number. The prompt asks for a marker such as `[S2 L10-24]` at the end of the
+paragraph or list item it supports, and after a code block, never inside it. The parser
+reads markers outside fenced code, attaches each to its block and removes it from the text.
+While streaming, text from an opening bracket is held back until it is known whether it is a
+marker. A marker that does not parse stays out of the citations.
+
+**`api`.** Each piece is a custom-content document with citations enabled. Its content
+blocks are non-blank lines, with blank lines attached to the next one. A returned citation
+`(document, start_block, end_block)` is mapped to lines.
 
 ### Check
 
-1. The document index is in this request and the block range is inside it.
+1. The source is in this request and the lines are inside the piece that was sent.
 2. The file and lines exist in the current version.
 3. The repository version is still current. If it changed or the repository was deleted
    while writing, the answer is discarded (`repository_changed` or `not_found`).
@@ -130,7 +142,8 @@ usage, estimated cost and timings. The estimate is usage multiplied by configure
 
 | Risk | Control |
 | --- | --- |
-| File text gives orders | Documents are data; no tools; test cases in evaluation |
+| File text gives orders | Sources are data; no tools; no personal settings or MCP servers; test cases in evaluation |
+| File text imitates a citation marker | Markers are read from model output only and checked against the sources sent |
 | Answer leaks data through a link or image | Images and automatic link loading disabled; external links shown as text |
 | Script in code or answer runs in the browser | Markdown rendered without raw HTML |
 | Question tries to cross repositories | Version fixed by the server |
@@ -143,7 +156,7 @@ These reduce the risk. They cannot remove it for a language model.
 | Failure | Behaviour |
 | --- | --- |
 | Embedding or rerank unavailable | Retry three times with backoff; rerank failure falls back to fusion order; embedding failure falls back to exact and keyword search and says so |
-| LLM rate limit or server error | SDK retries twice before text starts; then `failed` with retry |
+| LLM rate limit or server error | Retries before text starts (`api` two, `subscription` one; none for a session limit or sign-in error), then `failed` with retry |
 | Failure after text started | No automatic retry; partial text stays unverified and unsaved |
-| User stops or disconnects | Model stream cancelled; question kept as `stopped` |
-| No API key | Questions blocked with the missing setting name; explorers work |
+| User stops or disconnects | Model stream cancelled (the `claude` process ends); question kept as `stopped` |
+| No key, no `claude` program or not signed in | Questions blocked, naming what is missing; explorers work |

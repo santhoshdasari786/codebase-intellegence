@@ -1,17 +1,21 @@
 # Configuration
 
-Read from environment variables with pydantic-settings. The scaffold adds `.env.example`
-with these names. Keys are secrets and are never logged.
+Read from environment variables with pydantic-settings. `.env.example` holds the keys and
+provider choice. Keys are secrets and are never logged.
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `ANTHROPIC_API_KEY` | none | Answers |
-| `VOYAGE_API_KEY` | none | Embeddings and reranking |
+| `LLM_PROVIDER` | `subscription` | `subscription` or `api` ([0009](../decisions/0009-claude-subscription-access.md)) |
+| `CLAUDE_CODE_OAUTH_TOKEN` | none | Subscription token from `claude setup-token`; optional where `claude` is signed in, required in containers |
+| `CLAUDE_BIN` | found on `PATH` | Path to the Claude Code CLI |
+| `ANTHROPIC_API_KEY` | none | Required for `api` only |
+| `VOYAGE_APIKEY` | none | Model API key for embeddings and reranking |
+| `VOYAGE_ENDPOINT` | `ai.mongodb.com` | Host name; the app calls `https://{host}/v1` |
 | `LLM_MODEL` | `claude-opus-5-5` | Answer model |
 | `QUERY_MODEL` | same as `LLM_MODEL` | Follow-up rewriting |
 | `LLM_EFFORT` | `low` | Thinking depth |
 | `LLM_MAX_OUTPUT_TOKENS` | `16000` | Includes thinking |
-| `LLM_FALLBACKS_ENABLED` | `true` | Retry declined requests on another model |
+| `LLM_FALLBACKS_ENABLED` | `true` | `api` only: retry declined requests on another model |
 | `EMBEDDING_MODEL` | `voyage-code-4` | Must give 1,024 dimensions: `voyage-code-4`, `voyage-4`, `voyage-4-lite` or `voyage-4-large`. Others stop startup. Changing it requires re-indexing |
 | `RERANK_ENABLED` | `true` | |
 | `RERANK_MODEL` | `rerank-3` | |
@@ -29,7 +33,8 @@ with these names. Keys are secrets and are never logged.
 | `ALLOWED_HOSTS` | `localhost,127.0.0.1` | |
 | `GITHUB_TIMEOUT_SECONDS` | `30` | 2 retries |
 | `SEARCH_TIMEOUT_SECONDS` | `30` | Embedding and reranking, 3 retries |
-| `ANSWER_FIRST_TEXT_TIMEOUT_SECONDS` | `60` | 2 retries before text starts |
+| `ANSWER_FIRST_TEXT_TIMEOUT_SECONDS` | `60` | Retries before text starts: `api` 2, `subscription` 1 |
+| `ANSWER_TOTAL_TIMEOUT_SECONDS` | `120` | `subscription` only: ends the `claude` process |
 | `LOG_LEVEL` | `INFO` | |
 | `PRICE_TABLE` | list prices below | US dollars per million tokens by model, for cost estimates |
 

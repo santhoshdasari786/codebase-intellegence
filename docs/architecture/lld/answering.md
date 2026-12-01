@@ -2,7 +2,8 @@
 
 Prompt rules, check rules and injection controls are in
 [retrieval and answers](../retrieval-and-answers.md). Model:
-[decision 0001](../../decisions/0001-llm-provider-and-model.md).
+[decision 0001](../../decisions/0001-llm-provider-and-model.md) and
+[decision 0009](../../decisions/0009-claude-subscription-access.md).
 
 ## Sequence
 
@@ -13,7 +14,7 @@ sequenceDiagram
   participant M as AnswerModel
   participant K as Citation checker
   H->>C: candidates, history, question
-  C-->>H: request and block-to-line map
+  C-->>H: request and source line map
   H->>M: stream
   loop while writing
     M-->>H: text
@@ -59,7 +60,8 @@ flowchart TB
 | Part | Responsibility |
 | --- | --- |
 | `ContextBuilder` | Budgets, merging, documents, line map |
-| `AnswerModel` | Stream text, citations, usage and stop reason |
+| `AnswerModel` | Events: text, citations, usage and stop reason. Adapters: subscription and API, both streamed |
+| `MarkerParser` | Subscription text stream in; clean text and citations out |
 | `CitationChecker` | Pure function: input above, `CheckedAnswer` out |
 
 **Stages:** all in stage 2.

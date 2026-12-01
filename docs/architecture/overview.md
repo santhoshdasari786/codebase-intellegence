@@ -7,7 +7,7 @@ This is the accepted design for the finished first release. Nothing is built yet
 
 One FastAPI application serves the API and the built React app. One SQLite file holds all
 data. One background worker indexes repositories. Three outside services are used: GitHub
-to download public repositories, Voyage for embeddings and reranking, and the Claude API
+to download public repositories, Voyage for embeddings and reranking, and Claude (through the subscription or the API)
 for answers.
 
 ## System diagram
@@ -95,7 +95,7 @@ All under `backend/src/app/`.
 | `VectorIndex` | `add`, `search(version_id, vector, filters, k)`, `delete_version` | sqlite-vec |
 | `KeywordIndex` | `add`, `search(version_id, query, filters, k)`, `delete_version` | FTS5 |
 | `Reranker` | `rerank(query, pieces, k)` | Voyage, pass-through |
-| `AnswerModel` | `rewrite(question, history)`, `stream(request) -> AsyncIterator[ModelEvent]` | Claude |
+| `AnswerModel` | `rewrite(question, history)`, `stream(request) -> AsyncIterator[ModelEvent]` | Claude subscription or API |
 | `JobQueue` | `enqueue`, `stop`, `status` | SQLite worker |
 
 Every search method requires `version_id`. It is taken from the repository record on the

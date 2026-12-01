@@ -6,7 +6,7 @@ Gathered 2026-11-30. Full comparisons are in the decision records.
 
 | Topic | Decision | Rationale | Alternatives considered |
 | --- | --- | --- | --- |
-| LLM | Claude Opus 5.5 ([0001](../../docs/decisions/0001-llm-provider-and-model.md)) | Native citations map to lines | Sonnet 5.5, Haiku 5.5, other providers, local |
+| LLM | Claude Opus 5.5 ([0001](../../docs/decisions/0001-llm-provider-and-model.md)), by subscription or API ([0009](../../docs/decisions/0009-claude-subscription-access.md)) | Owner uses the subscription; citations are checked by code | Sonnet 5.5, Haiku 5.5, other providers, local |
 | Embeddings | `voyage-code-4` ([0002](../../docs/decisions/0002-embedding-model.md)) | Code retrieval model, free allowance | Voyage lite, OpenAI, local open models |
 | Storage | SQLite, sqlite-vec, FTS5 ([0003](../../docs/decisions/0003-vector-database.md)) | One transaction, nothing to run | LanceDB, Chroma, Qdrant, pgvector, managed |
 | Orchestration | None ([0004](../../docs/decisions/0004-rag-orchestration.md)) | Linear pipeline | LlamaIndex, LangChain, Haystack |
@@ -41,7 +41,7 @@ Recorded as [decision 0008](../../docs/decisions/0008-supporting-choices.md).
 | Voyage price and limits | `voyage-code-4` $0.12 and `rerank-3` $0.05 per million tokens, 200M free each; 2,000 requests a minute at the base tier |
 
 Package versions seen on PyPI and npm: FastAPI 0.165.0, Pydantic 2.14.4,
-pydantic-settings 2.16.3, anthropic 2.14.0, voyageai 0.6.0, sqlite-vec 0.1.9,
+pydantic-settings 2.16.3, anthropic 2.14.0, claude-lite-llm 0.3.3, voyageai 0.6.0, sqlite-vec 0.1.9,
 tree-sitter 0.27.0, React 19.3.1, Vite 8.4.0, Tailwind CSS 4.3.5, Vitest 5.1.2.
 
 ## Not verified

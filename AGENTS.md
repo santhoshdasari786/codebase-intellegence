@@ -15,7 +15,8 @@ point here; add shared rules here, not there.
   [technical plan](specs/001-codebase-intelligence-assistant/plan.md) and the
   [decision records](docs/decisions/index.md) on 2026-12-01.
 - [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) are generated and
-  not started. The owner approved the analysis on 2026-12-01.
+  not started. The owner approved the analysis on 2026-12-01. They also approved the
+  answering service change (spec FR-052, ADR 0009).
 
 ## Priorities
 
@@ -36,7 +37,8 @@ deferred work in the README instead of silently ignoring or building them.
 
 npm is the default package manager; the owner may change it.
 
-Accepted in ADRs: Claude Opus 5.5, `voyage-code-4` and
+Accepted in ADRs: Claude Opus 5.5 through the subscription with
+`claude-lite-llm==0.3.3` (API key optional, ADR 0009), `voyage-code-4` and
 `rerank-3`, SQLite with sqlite-vec and FTS5, no orchestration framework,
 tree-sitter, an in-process job worker. Pin TypeScript to 5.9.
 

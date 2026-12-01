@@ -6,7 +6,9 @@ For use once the application is built. Setup is in
 
 ## Prerequisites
 
-uv, Node 24, Docker, `ANTHROPIC_API_KEY` and `VOYAGE_API_KEY` in `.env`.
+uv, Node 24, Docker, and in `.env`: `VOYAGE_APIKEY`, `VOYAGE_ENDPOINT` and either a Claude
+subscription (`claude` signed in or `CLAUDE_CODE_OAUTH_TOKEN`) or `LLM_PROVIDER=api` with
+`ANTHROPIC_API_KEY`.
 
 ## Checks
 

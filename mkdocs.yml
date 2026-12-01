@@ -52,3 +52,4 @@ nav:
       - "0006 Background jobs": decisions/0006-background-jobs.md
       - "0007 Retrieval": decisions/0007-retrieval-and-reranking.md
       - "0008 Supporting choices": decisions/0008-supporting-choices.md
+      - "0009 Claude access": decisions/0009-claude-subscription-access.md

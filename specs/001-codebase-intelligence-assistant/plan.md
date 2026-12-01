@@ -11,8 +11,8 @@
 A single FastAPI application with a React front end. A background worker ingests a public
 GitHub repository or ZIP safely, parses it with tree-sitter and stores text, symbols,
 keyword index and vectors in one SQLite file. Questions use hybrid retrieval and
-reranking, then Claude streams an answer with native citations that the server checks
-before they become selectable.
+reranking, then Claude answers with citations that the server checks before they become
+selectable. The default is the owner's subscription; an API key can be chosen instead.
 
 ## Technical Context
 
@@ -20,7 +20,7 @@ before they become selectable.
 3.12 is one fixed version, comes with uv-managed Python that can load the vector search
 extension (tested), and meets the 3.11+ rule.
 
-**Primary Dependencies**: FastAPI, Pydantic v2, pydantic-settings, anthropic, voyageai,
+**Primary Dependencies**: FastAPI, Pydantic v2, pydantic-settings, claude-lite-llm 0.3.3, anthropic, voyageai,
 tree-sitter and grammars, sqlite-vec, httpx, structlog, pathspec, packaging,
 python-multipart; React 19, Vite 8, Tailwind CSS 4, react-router, TanStack Query and
 Virtual, react-markdown, shiki, openapi-typescript. Versions are locked at scaffold time.
@@ -172,7 +172,8 @@ stage 2.
 | Risk | Response |
 | --- | --- |
 | Line-level citation blocks cost too many tokens | Phase 1 measurement; group several lines per block |
-| First text slower than 5 s with always-on thinking | Low effort, show stages, compare Sonnet 5.5 |
+| First text slower than 5 s or answers slower than 20 s | Low effort, show stages, compare Sonnet 5.5 |
+| Subscription limits, wrapper behaviour or missed markers | Measure early (T027); `api` choice remains |
 | New-account rate limits slow indexing | Batch, back off, show progress; check limits in phase 1 |
 | Unsupported-statement rule misfires | Unit cases and evaluation; adjust the rule through the spec |
 | sqlite-vec is pre-1.0 | Pinned, behind an interface |

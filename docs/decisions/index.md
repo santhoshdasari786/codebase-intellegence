@@ -16,3 +16,4 @@ The owner accepted all records below on 2026-12-01.
 | [0006](0006-background-jobs.md) | Background jobs | In-process worker |
 | [0007](0007-retrieval-and-reranking.md) | Retrieval and reranking | Rank fusion and `rerank-3` |
 | [0008](0008-supporting-choices.md) | Download, secrets, database access, streaming, containers | See record |
+| [0009](0009-claude-subscription-access.md) | Claude access | Subscription by default, API key optional |

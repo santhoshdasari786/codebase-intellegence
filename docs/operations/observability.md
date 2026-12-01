@@ -10,7 +10,7 @@ Structured JSON logs through `structlog`, to standard output. Every request and 
 | `question.planned` | rewritten query, identifiers, filters, intent |
 | `question.retrieved` | candidate ids, paths, lines, ranks and scores per method |
 | `question.reranked` | kept ids, scores, threshold, decision |
-| `question.generated` | model, prompt version, tokens, stop reason, fallback use, first text and total time, estimated cost |
+| `question.generated` | provider, model, prompt version, tokens, stop reason, fallback use, first text and total time, estimated cost |
 | `question.checked` | citations valid and removed, unsupported blocks, outcome |
 | `provider.retry` | service, attempt, wait |
 
