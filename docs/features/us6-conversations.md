@@ -1,7 +1,6 @@
 # US6: keep and manage conversations
 
-**State on 2026-12-01: in progress.** The backend is complete. The screens come in
-phase 7.
+**State on 2026-12-01: built.** Backend (phase 6) and screens (phase 7).
 
 ## Built (phase 6)
 
@@ -23,6 +22,7 @@ phase 7.
 stopped question stayed stopped and could be retried, and messages were still there after
 a restart.
 
-## Not done yet
+## Screens (phase 7)
 
-The conversation list, history and rename screens.
+The list beside the chat, new conversation, rename in place, delete with confirmation and
+"Load older messages". Tests: `frontend/tests/features/chat/Conversations.test.tsx`.

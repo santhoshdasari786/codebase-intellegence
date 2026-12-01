@@ -301,24 +301,24 @@ queries, for the reason recorded in decision 0005.
 
 **Independent test**: Each story below can be exercised in the browser on its own.
 
-- [ ] T145 Regenerate API types in `frontend/src/api/schema.ts`
-- [ ] T146 [P] [US2] Write code view tests (line numbers, highlight, large file, no script execution) in `frontend/tests/components/CodeView.test.tsx`, then build it with highlighting and virtual scrolling in `frontend/src/components/CodeView.tsx` (FR-035, SC-012)
-- [ ] T147 [P] [US2] Write event stream reader tests (split chunks, error, abort) in `frontend/tests/api/sse.test.ts`, then implement `frontend/src/api/sse.ts`
-- [ ] T148 [P] [US2] Build safe markdown with raw HTML, images and automatic links off, tested with hostile content in `frontend/src/components/Markdown.tsx` and `frontend/tests/components/Markdown.test.tsx` (FR-035, AC-13)
-- [ ] T149 [US2] Write chat state tests for every answer state and suggested questions in `frontend/tests/features/chat/Chat.test.tsx` (AC-12, AC-14, AC-23)
-- [ ] T150 [US2] Build chat with streaming, unverified marking, stop, retry, filters, outcomes, unsupported marking, tips, limited search notice and suggested questions in `frontend/src/features/chat/Chat.tsx` (FR-025, FR-031, FR-032, FR-050). Show the history-trimmed notice and General note paragraphs (FR-029)
-- [ ] T151 [US2] Build citation navigation, source panel, narrow screen sheet and stale excerpt with tests in `frontend/src/features/chat/SourcePanel.tsx` and `frontend/tests/features/chat/SourcePanel.test.tsx` (FR-039, FR-043). The panel takes focus, closes with Escape and returns focus (NFR-007)
-- [ ] T152 [US2] Build the "How this was found" panel with usage and estimated cost, with tests, in `frontend/src/features/chat/AnswerTrace.tsx` and `frontend/tests/features/chat/AnswerTrace.test.tsx` (AC-20, AC-21)
-- [ ] T153 [US6] Build conversation list, start, open, continue, rename, delete and loading older messages, with tests, in `frontend/src/features/chat/Conversations.tsx` and `frontend/tests/features/chat/Conversations.test.tsx` (AC-16)
-- [ ] T154 [P] [US3] Build tree, file view, symbols, name search and empty states, with tests, in `frontend/src/features/explorer/Explorer.tsx` and `frontend/tests/features/explorer/Explorer.test.tsx` (FR-036, AC-15)
-- [ ] T155 [P] [US4] Build the API explorer with filters, source opening, ask about endpoint and none-found state, with tests, in `frontend/src/features/endpoints/Endpoints.tsx` and `frontend/tests/features/endpoints/Endpoints.test.tsx` (FR-037, AC-15)
-- [ ] T156 [P] [US5] Build packages and per-file imports with unresolved marking, with tests, in `frontend/src/features/dependencies/Dependencies.tsx` and `frontend/tests/features/dependencies/Dependencies.test.tsx` (FR-038, AC-15)
-- [ ] T157 [US7] Write tests, then add re-index (including new ZIP), failure with old version kept, earlier-version notices and delete to `frontend/src/features/repositories/RepositoryList.tsx` and `RepositoryOverview.tsx` with `frontend/tests/features/repositories/Lifecycle.test.tsx` (AC-17)
-- [ ] T158 Review keyboard use, focus, live status announcements, contrast and desktop, tablet and phone layouts in a browser, and fix findings in `frontend/src/` (NFR-006, NFR-007). Phones need readable text only, as in NFR-006
+- [X] T145 Regenerate API types in `frontend/src/api/schema.ts`
+- [X] T146 [P] [US2] Write code view tests (line numbers, highlight, large file, no script execution) in `frontend/tests/components/CodeView.test.tsx`, then build it with highlighting and virtual scrolling in `frontend/src/components/CodeView.tsx` (FR-035, SC-012)
+- [X] T147 [P] [US2] Write event stream reader tests (split chunks, error, abort) in `frontend/tests/api/sse.test.ts`, then implement `frontend/src/api/sse.ts`
+- [X] T148 [P] [US2] Build safe markdown with raw HTML, images and automatic links off, tested with hostile content in `frontend/src/components/Markdown.tsx` and `frontend/tests/components/Markdown.test.tsx` (FR-035, AC-13)
+- [X] T149 [US2] Write chat state tests for every answer state and suggested questions in `frontend/tests/features/chat/Chat.test.tsx` (AC-12, AC-14, AC-23)
+- [X] T150 [US2] Build chat with streaming, unverified marking, stop, retry, filters, outcomes, unsupported marking, tips, limited search notice and suggested questions in `frontend/src/features/chat/Chat.tsx` (FR-025, FR-031, FR-032, FR-050). Show the history-trimmed notice and General note paragraphs (FR-029)
+- [X] T151 [US2] Build citation navigation, source panel, narrow screen sheet and stale excerpt with tests in `frontend/src/features/chat/SourcePanel.tsx` and `frontend/tests/features/chat/SourcePanel.test.tsx` (FR-039, FR-043). The panel takes focus, closes with Escape and returns focus (NFR-007)
+- [X] T152 [US2] Build the "How this was found" panel with usage and estimated cost, with tests, in `frontend/src/features/chat/AnswerTrace.tsx` and `frontend/tests/features/chat/AnswerTrace.test.tsx` (AC-20, AC-21)
+- [X] T153 [US6] Build conversation list, start, open, continue, rename, delete and loading older messages, with tests, in `frontend/src/features/chat/Conversations.tsx` and `frontend/tests/features/chat/Conversations.test.tsx` (AC-16)
+- [X] T154 [P] [US3] Build tree, file view, symbols, name search and empty states, with tests, in `frontend/src/features/explorer/Explorer.tsx` and `frontend/tests/features/explorer/Explorer.test.tsx` (FR-036, AC-15)
+- [X] T155 [P] [US4] Build the API explorer with filters, source opening, ask about endpoint and none-found state, with tests, in `frontend/src/features/endpoints/Endpoints.tsx` and `frontend/tests/features/endpoints/Endpoints.test.tsx` (FR-037, AC-15)
+- [X] T156 [P] [US5] Build packages and per-file imports with unresolved marking, with tests, in `frontend/src/features/dependencies/Dependencies.tsx` and `frontend/tests/features/dependencies/Dependencies.test.tsx` (FR-038, AC-15)
+- [X] T157 [US7] Write tests, then add re-index (including new ZIP), failure with old version kept, earlier-version notices and delete to `frontend/src/features/repositories/RepositoryList.tsx` and `RepositoryOverview.tsx` with `frontend/tests/features/repositories/Lifecycle.test.tsx` (AC-17)
+- [X] T158 Review keyboard use, focus, live status announcements, contrast and desktop, tablet and phone layouts in a browser, and fix findings in `frontend/src/` (NFR-006, NFR-007). Phones need readable text only, as in NFR-006
 
 ### Validation
 
-- [ ] T159 Run all frontend and backend checks, walk quickstart scenarios 1 to 11 and 13 to 16 in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-15, SC-001, SC-012)
+- [X] T159 Run all frontend and backend checks, walk quickstart scenarios 1 to 11 and 13 to 16 in a browser, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-15, SC-001, SC-012)
 
 **Checkpoint**: all seven stories usable in the app.
 

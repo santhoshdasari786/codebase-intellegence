@@ -31,9 +31,8 @@ ready. Repositories added by an earlier build must be re-indexed to get it.
 
 ## Acceptance criteria
 
-AC-01, AC-02, AC-03 and AC-05 are met for what is built. AC-04 holds for stored
-content, logs and the text sent to the search service. The source viewer and answers
-are checked later.
+AC-01, AC-02, AC-03 and AC-05 are met for what is built. AC-04 holds for stored content, logs, the text sent to the search service and the source viewer. A check of
+answers is part of the security pass in phase 8.
 
 ## Known problems
 
@@ -44,5 +43,4 @@ are checked later.
 - While an upload is parsed, a temporary copy also sits in the system temporary folder.
 - The restart recovery is covered by unit tests, not tried by stopping a running
   container.
-- Narrow layouts were checked at 508 pixels, not 375.
-- "Open the existing repository" opens it; offering a re-index there comes in phase 7.
+- Adding a public GitHub repository was last tried in a running app in phase 3.

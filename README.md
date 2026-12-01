@@ -10,13 +10,13 @@ repository or a ZIP file, ask questions about the code, and get answers that cit
 files and lines. When the code does not support an answer, it says so. Python,
 TypeScript and JavaScript are parsed in depth. It runs locally for one user.
 
-So far you can add a public GitHub repository or a ZIP file and watch it being
-indexed: it is unpacked safely, unwanted files are left out, secrets are removed,
-symbols, endpoints, dependencies and imports are extracted, search data is built, and
-a summary shows what was found. You can retry a failed run and delete a repository.
-Files, symbols, endpoints and dependencies can be read through the API. Questions are
-answered through the API too: the answer is streamed, its citations are checked against
-the files, and conversations are saved. The chat and browsing screens are not built yet.
+You add a repository and watch it being indexed: it is unpacked safely, unwanted files
+are left out, secrets are removed, and symbols, endpoints, dependencies and imports are
+extracted. You then ask questions in a chat. The answer appears as it is written, marked
+unverified, and its citations are checked against the files before they can be opened
+beside the chat. You can see how each answer was found, browse files, endpoints and
+dependencies, keep and rename conversations, re-index and delete. Quality, security and
+delivery work (phases 8 and 9) remains.
 
 ## Status
 
@@ -27,9 +27,9 @@ the files, and conversations are saved. The chat and browsing screens are not bu
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 6 of 9 done (T001-T144) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Phases 1 to 6 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
+| Build and verify | Phases 1 to 7 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
@@ -144,8 +144,8 @@ From the specification and the plan.
 - Integration and end-to-end tests are deferred.
 - With the machine's Claude login instead of a token, the CLI adds the account email
   to what the model sees.
-- Not checked with real services: a model refusal, the output limit, the API key
-  route, and a failing search service during a question. Unit tests cover them.
+- Not checked with real services: a model refusal, the output limit and the API key
+  route. Unit tests cover them.
 - First text took 5.8 seconds at the 90th percentile against a 5 second target.
 - Answers have not been judged for correctness yet.
 - The "not enough evidence" cut-off (0.45) was chosen and measured on the same 35
@@ -161,7 +161,14 @@ From the specification and the plan.
 - Packages installed only through another package show as unresolved imports.
 - Secret removal also replaces some harmless sample values.
 - GitHub allows 60 anonymous requests an hour and each added repository uses four.
-- Layouts have not been checked at 375 pixels; the narrowest check was 508.
+- On phones, wide tables scroll sideways inside their box.
+- No screen reader was used to check the screens; names, focus and announcements were
+  checked in a browser and in tests.
+- Time from opening the app to a first cited answer (SC-001) has not been measured with a
+  new user.
+- Leaving the chat screen while an answer is being written stops it.
+- The web app's main script is 595 kB (180 kB compressed), above the build tool's 500 kB
+  warning.
 - Stored code is not encrypted by the app and relies on the computer's disk
   encryption. I accepted this on 2026-12-01.
 - Secret removal uses pattern rules and will miss unusual secrets.
@@ -205,6 +212,8 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran Phase 7. I reviewed it, including the scenarios not walked again,
+  the screen reader gap and the large script file, and accepted it.
 - 2026-12-01: I ran Phase 6. I reviewed it, including the 0.45 cut-off and the missed
   first-text target, and accepted it.
 - 2026-12-01: I ran Phase 5. I reviewed it, including the two added relationship
@@ -334,6 +343,10 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-01: Phase 7 built: chat with live answers and a source panel, conversation
+  history, file, endpoint and dependency screens, re-index and delete. The browser check
+  found one colour pair just under the contrast target on highlighted code, and phone
+  tables breaking words apart. Both are fixed.
 - 2026-12-01: Progress shows the two new stages and counts pieces while search data
   is built.
 - 2026-12-01: The overview shows the reading-code stage, the counts found and files
@@ -354,6 +367,9 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 151 frontend and 1010 backend tests pass. In a browser: no page errors, no
+  unnamed controls, visible focus when tabbing, and no sideways page scrolling at 375,
+  768 and 1440 pixels in light and dark.
 - 2026-12-01: 1010 backend and 65 frontend tests pass. With real services, all
   citations resolved, 9 of 9 unanswerable questions were declined and 11 injection
   cases changed nothing. The conversation layer's tests were written after its code.
@@ -385,6 +401,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Updated the story notes, the screen design and the stages page for the
+  screens.
 - 2026-12-01: Added the conversation notes and the first evaluation results, and
   updated the API, answering, configuration and operations pages.
 - 2026-12-01: Added the notes page for asking questions and updated the API, data

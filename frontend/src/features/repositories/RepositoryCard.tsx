@@ -1,6 +1,6 @@
 import { useId } from 'react'
 import { Link } from 'react-router'
-import type { Repository } from '../../api/repositories'
+import { isIndexing, type Repository } from '../../api/repositories'
 import { formatDateTime, plural } from '../../components/format'
 import { languageList, STAGES, STATES } from './labels'
 
@@ -22,6 +22,17 @@ function Summary({ repository }: { repository: Repository }) {
   if (state === 'indexing' && job?.stage) return <p>{STAGES[job.stage]}</p>
   if (state === 'queued') return <p>Waiting to be indexed.</p>
   return null
+}
+
+/** A later run of a repository that already has a version in use. */
+function UpdateNote({ repository }: { repository: Repository }) {
+  const { current, latest_job: job } = repository
+  if (!current || !job) return null
+  if (isIndexing(repository)) {
+    return <p>An update is being indexed. The earlier version is in use.</p>
+  }
+  if (job.status !== 'failed') return null
+  return <p className="text-warning">The last update failed. The earlier version is in use.</p>
 }
 
 export function RepositoryCard({
@@ -66,6 +77,7 @@ export function RepositoryCard({
       </div>
       <div className="mt-2 text-sm break-words text-muted">
         <Summary repository={repository} />
+        <UpdateNote repository={repository} />
       </div>
     </li>
   )

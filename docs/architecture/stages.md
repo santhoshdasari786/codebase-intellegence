@@ -7,9 +7,9 @@ stage** and grey already exists. Update this page when a stage is finished or ch
 | Stage | Name | Task phases | You can | State |
 | --- | --- | --- | --- | --- |
 | 1 | Add and read | 1 to 5, add and progress screens | Add a repository and see what was indexed | Done on 2026-12-01 |
-| 2 | Ask | 6, chat screens of 7 | Ask questions, check citations, see how an answer was found | Backend done on 2026-12-01; screens not started |
-| 3 | Explore and manage | File, history and lifecycle parts of 5 and 7 | Browse files, keep and rename chats, re-index, delete | Not started |
-| 4 | APIs and dependencies | Endpoint and dependency parts of 4, 5 and 7 | Explore endpoints, packages and imports | Not started |
+| 2 | Ask | 6, chat screens of 7 | Ask questions, check citations, see how an answer was found | Done on 2026-12-01; answer correctness not judged |
+| 3 | Explore and manage | File, history and lifecycle parts of 5 and 7 | Browse files, keep and rename chats, re-index, delete | Done on 2026-12-01 |
+| 4 | APIs and dependencies | Endpoint and dependency parts of 4, 5 and 7 | Explore endpoints, packages and imports | Done on 2026-12-01 |
 | 5 | Finish | 8, 9 | Run it in a container with measured quality | Not started |
 | Later | Not in the first release | none | Cancel a run, re-index only changes | Recorded only |
 

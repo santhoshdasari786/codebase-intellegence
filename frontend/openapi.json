@@ -3627,6 +3627,60 @@
           "suggested_questions"
         ],
         "title": "VersionSummary"
+      },
+      "StartedData": {
+        "additionalProperties": false,
+        "properties": {
+          "question_id": {
+            "format": "uuid",
+            "title": "Question Id",
+            "type": "string"
+          },
+          "trace_id": {
+            "title": "Trace Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "question_id",
+          "trace_id"
+        ],
+        "title": "StartedData",
+        "type": "object"
+      },
+      "StageData": {
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "enum": [
+              "understanding",
+              "retrieving",
+              "generating",
+              "checking"
+            ],
+            "title": "Stage",
+            "type": "string"
+          }
+        },
+        "required": [
+          "stage"
+        ],
+        "title": "StageData",
+        "type": "object"
+      },
+      "DeltaData": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "DeltaData",
+        "type": "object"
       }
     }
   }

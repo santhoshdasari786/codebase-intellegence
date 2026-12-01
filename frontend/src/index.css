@@ -10,6 +10,8 @@
   --line: #d5dae3;
   --accent: #3446c8;
   --accent-soft: #e7eafb;
+  /* Behind highlighted code: light enough for every syntax colour to stay readable. */
+  --mark: #f3f4fd;
   --on-accent: #ffffff;
   --danger: #a8231f;
   --warning: #8a5a00;
@@ -27,6 +29,7 @@
     --line: #2e3542;
     --accent: #9aa7ff;
     --accent-soft: #262d52;
+    --mark: #262d52;
     --on-accent: #10131c;
     --danger: #ff9a93;
     --warning: #f0c15c;
@@ -43,6 +46,7 @@
   --color-line: var(--line);
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
+  --color-mark: var(--mark);
   --color-on-accent: var(--on-accent);
   --color-danger: var(--danger);
   --color-warning: var(--warning);
@@ -58,5 +62,16 @@
   :focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 2px;
+  }
+}
+
+/* Both themes' colours come with each token; the page's theme picks one. */
+.code-token {
+  color: var(--shiki-light);
+}
+
+@media (prefers-color-scheme: dark) {
+  .code-token {
+    color: var(--shiki-dark);
   }
 }

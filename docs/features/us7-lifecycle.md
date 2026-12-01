@@ -1,7 +1,6 @@
 # US7: re-index and delete repositories
 
-**State on 2026-12-01: in progress.** The backend for delete and re-index is complete.
-The screen offers a new run only after a failure.
+**State on 2026-12-01: built.** Backend (phases 2, 3 and 5) and screens (phases 2 and 7).
 
 ## Built (phase 2)
 
@@ -38,7 +37,10 @@ hidden; adding the same source again finishes the deletion first.
 - Deleting a repository removes its conversations and ends an answer being written.
 - A re-index marks earlier citations stale; their saved excerpt is kept.
 
-## Not done yet
+## Screens (phase 7)
 
-- Re-index buttons for a ready repository and notices on earlier citations (phase 7).
-- AC-17 is complete for the backend only.
+Re-index on the overview (a new file for uploads), progress while the earlier version stays
+in use, notices on the list and other tabs, and delete from the overview. Tests:
+`frontend/tests/features/repositories/Lifecycle.test.tsx`. In a browser and its test
+container: re-index, a refused unsafe re-index with the old version kept, earlier
+citations marked, and delete.

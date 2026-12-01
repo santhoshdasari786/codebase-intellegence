@@ -1,7 +1,7 @@
 # US2: ask questions and get cited answers
 
-**State on 2026-12-01: in progress.** The backend works through the API. The chat screen
-comes in phase 7.
+**State on 2026-12-01: built, quality not yet confirmed.** The backend (phase 6) and chat
+screen (phase 7) work. Answers have not been judged for correctness.
 
 ## Built
 
@@ -48,9 +48,25 @@ written after that code, not before it. The rest were written first or alongside
 
 See [evaluation](../quality/evaluation.md#first-results).
 
+## Chat screen (phase 7)
+
+Suggested questions fill the box and are not sent. Live text is marked unverified with the
+current step, and can be stopped or retried. A saved answer shows its outcome, citations,
+unsupported parts, notices, tips and closest files, and "How this was found" with usage
+and estimated cost. A citation opens the file with its lines highlighted, beside the chat
+on wide screens and as a full-height sheet below 1280 pixels. Raw HTML, images and links
+in answers are never loaded. Search filters are optional. Tests:
+`frontend/tests/features/chat/`, `components/Markdown.test.tsx` and `api/sse.test.ts`.
+
+Walked in a browser or its test container with real services: a suggested question, live
+text, citations, the source panel and its focus, "How this was found", a declined
+question, an earlier-version citation, older messages, and a question while the search
+service was unreachable.
+
 ## Not done yet
 
-- The chat screen, source viewer links and the "How this was found" view (phase 7).
 - Answers have not been judged for correctness.
-- Not tried with real services: the API key route, a declined answer, an output limit
-  and a failing search service during a question. These are covered by unit tests only.
+- Not tried with real services: the API key route, a model refusal and an output limit.
+  Unit tests cover them.
+- Leaving the chat screen stops an answer being written.
+- Tables in answers are not formatted.

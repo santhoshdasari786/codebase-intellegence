@@ -6,19 +6,18 @@ point here; add shared rules here, not there.
 
 ## Current state
 
-- Phases 1 to 6 are built in `backend/` and `frontend/`: repositories are added,
-  indexed, read and deleted, and questions are answered with checked citations through
-  the API. The chat and explorer screens are not built. The brief is in
-  [assignment.md](assignment.md). The owner chose option 2, a Codebase Intelligence
-  Assistant.
+- Phases 1 to 7 are built in `backend/` and `frontend/`: repositories are added,
+  indexed, browsed, re-indexed and deleted, and questions are answered with checked
+  citations in a chat. The brief is in [assignment.md](assignment.md). The owner chose
+  option 2, a Codebase Intelligence Assistant.
 - The constitution is at version 2.0.1, approved by the owner. The
   [specification](specs/001-codebase-intelligence-assistant/spec.md) has been
   approved.
 - The owner accepted the
   [technical plan](specs/001-codebase-intelligence-assistant/plan.md) and the
   [decision records](docs/decisions/index.md) on 2026-12-01.
-- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T144 are done;
-  Phase 7 (screens) is next. The owner approved the analysis on 2026-12-01. They also approved
+- [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) T001-T159 are done;
+  Phase 8 (quality) is next. The owner approved the analysis on 2026-12-01. They also approved
   the answering service change (spec FR-052, ADR 0009).
 
 ## Priorities

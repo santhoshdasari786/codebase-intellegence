@@ -1,7 +1,7 @@
 # US4: API explorer
 
-**State on 2026-12-01: in progress.** The data is extracted, stored and readable
-through the API (phases 4 and 5). There is no screen yet.
+**State on 2026-12-01: built.** Data (phases 4 and 5) and screen (phase 7). Checked in a
+browser on a made-up repository.
 
 ## Built
 
@@ -14,7 +14,12 @@ as literal text joined across files. Paths built at run time are marked unresolv
 applications is listed (target 90%). On this project's own code all 13 routes were found,
 11 of them marked unresolved because their prefix is a named constant.
 
-## Not done yet
+## Screen (phase 7)
 
-- The endpoint screen (phase 7).
+A table with filters by path and method, a link to each source, unresolved paths marked,
+and "Ask", which opens a new question about that endpoint without sending it. Tests:
+`frontend/tests/features/endpoints/`.
+
+## Known problems
+
 - Prefixes held in constants or settings are not worked out.

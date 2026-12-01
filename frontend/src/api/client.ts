@@ -54,6 +54,40 @@ async function send(path: string, init: RequestInit): Promise<Response> {
   }
 }
 
+async function refusal(response: Response, signal: AbortSignal | undefined): Promise<ApiError> {
+  let payload: unknown
+  try {
+    payload = await response.json()
+  } catch (error) {
+    if (signal?.aborted) throw error
+    return unexpected(response.status)
+  }
+  if (!isErrorBody(payload)) return unexpected(response.status)
+  return new ApiError(
+    response.status,
+    payload.code,
+    payload.message,
+    payload.details,
+    payload.trace_id,
+  )
+}
+
+/** Send JSON and return the response itself, for reading it as it arrives. */
+export async function apiStream(
+  path: string,
+  body: unknown,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const response = await send(path, {
+    method: 'POST',
+    headers: { accept: 'text/event-stream', 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+    signal: signal ?? null,
+  })
+  if (!response.ok) throw await refusal(response, signal)
+  return response
+}
+
 /** Call the API. The caller names the response type from the generated schema. */
 export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const { method = 'GET', body, signal } = options
@@ -69,22 +103,13 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}):
   const response = await send(path, init)
   if (response.status === 204) return undefined as T
 
-  let payload: unknown
+  if (!response.ok) throw await refusal(response, signal)
   try {
-    payload = await response.json()
+    return (await response.json()) as T
   } catch (error) {
     if (signal?.aborted) throw error
     throw unexpected(response.status)
   }
-  if (response.ok) return payload as T
-  if (!isErrorBody(payload)) throw unexpected(response.status)
-  throw new ApiError(
-    response.status,
-    payload.code,
-    payload.message,
-    payload.details,
-    payload.trace_id,
-  )
 }
 
 export function getSystemInfo(signal?: AbortSignal): Promise<Schemas['SystemInfo']> {

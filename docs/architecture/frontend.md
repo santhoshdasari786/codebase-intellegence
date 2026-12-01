@@ -25,8 +25,7 @@ not used.
 ## Main journey
 
 Add a repository, watch the stages, ask a question (typed, or chosen from up to four rule-based suggestions), read
-the answer, select a citation, see the highlighted lines beside the chat. On narrow
-screens the source panel becomes a full-height sheet. Citations from an earlier version
+the answer, select a citation, see the highlighted lines beside the chat. On screens narrower than 1280 pixels the source panel becomes a full-height sheet. Citations from an earlier version
 show the saved excerpt with a notice.
 
 ## Structure
@@ -56,6 +55,17 @@ No global state library: server data lives in the query cache, the rest in compo
 
 **TypeScript is pinned to 5.9.** The latest release (7.0) is outside the supported range
 of `openapi-typescript` and `typescript-eslint` as published on 2026-11-30.
+
+## Behaviour
+
+- Screens for a repository share one frame with tabs. Until a version is published only the
+  overview has content.
+- Live answers are held by the chat screen. Leaving it closes the stream, which stops the
+  answer.
+- Citations are placed on the innermost formatted block that holds the end of the text they
+  support. Server positions count characters and are converted for the browser.
+- Colouring is loaded only when code is first shown, and uses no WebAssembly because the
+  content security policy blocks it.
 
 ## Accessibility
 

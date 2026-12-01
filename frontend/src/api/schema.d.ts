@@ -988,6 +988,29 @@ export interface components {
             /** Suggested Questions */
             suggested_questions: string[];
         };
+        /** StartedData */
+        StartedData: {
+            /**
+             * Question Id
+             * Format: uuid
+             */
+            question_id: string;
+            /** Trace Id */
+            trace_id: string;
+        };
+        /** StageData */
+        StageData: {
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "understanding" | "retrieving" | "generating" | "checking";
+        };
+        /** DeltaData */
+        DeltaData: {
+            /** Text */
+            text: string;
+        };
     };
     responses: never;
     parameters: never;
