@@ -22,7 +22,13 @@ export const STAGES: Record<Stage, string> = {
 }
 
 /** The stages a run goes through today. Later phases add the missing ones. */
-export const PIPELINE: readonly Stage[] = ['fetching', 'extracting', 'discovering', 'publishing']
+export const PIPELINE: readonly Stage[] = [
+  'fetching',
+  'extracting',
+  'discovering',
+  'analysing',
+  'publishing',
+]
 
 export const SKIP_REASONS: Record<SkipReason, string> = {
   vcs: 'Version control data',

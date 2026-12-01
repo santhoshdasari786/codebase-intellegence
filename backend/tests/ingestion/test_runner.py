@@ -10,11 +10,12 @@ from app.ingestion.runner import IngestionRunner
 from app.repositories.models import Stage
 from app.storage.database import Database
 from archives import symlink_zip, zip_bytes
+from fixtures.code import fastapi_app
 from fixtures.repositories import FILES, INDEXED, PLANTED, SKIPPED
 from helpers import FakeUpload
 from jobs.support import GOOD_ZIP, URL, System, build_system
 
-STAGES = ["fetching", "extracting", "discovering", "publishing"]
+STAGES = ["fetching", "extracting", "discovering", "analysing", "publishing"]
 
 
 @pytest.fixture
@@ -132,6 +133,7 @@ async def test_progress_counts_files(system: System, monkeypatch: pytest.MonkeyP
         ("fetch", "fetching"),
         ("extract", "extracting"),
         ("discover_files", "discovering"),
+        ("analyse", "analysing"),
         ("publish", "publishing"),
     ],
 )
@@ -230,3 +232,83 @@ async def test_logs_follow_the_job_and_hold_no_content(
     assert job_lines[-1]["status"] == "succeeded"
     assert {line["trace_id"] for line in job_lines} == {created.latest_job.trace_id}
     assert "unmistakable_file_content" not in output
+
+
+async def test_analysis_is_stored_and_counted(system: System) -> None:
+    files = fastapi_app.FILES | {"app/broken.py": "def ok(): pass\n\nclass Broken(:\n"}
+    system.github.archive = zip_bytes([(path, text.encode()) for path, text in files.items()])
+    created = await system.service.create_github(URL, None)
+
+    await system.run_next()
+
+    found = await system.state(created.repository.id)
+    assert found.current_version is not None
+    summary = found.current_version.summary
+    assert summary.endpoints == len(fastapi_app.ENDPOINTS)
+    assert summary.dependencies == len(fastapi_app.DEPENDENCIES)
+    assert summary.symbols == system.count("symbol") > 10
+    assert summary.parse_problems == 1
+    assert system.count("endpoint") == summary.endpoints
+    assert system.count("dependency") == summary.dependencies
+    with system.database.connect() as connection:
+        statuses = dict(connection.execute("select path, parse_status from file").fetchall())
+        kinds = {
+            row[0] for row in connection.execute("select distinct resolution from import_edge")
+        }
+        wrong_lines = connection.execute(
+            "select count(*) from symbol join file on file.id = symbol.file_id "
+            "where line_end > line_count"
+        ).fetchone()[0]
+        orphans = connection.execute(
+            "select count(*) from symbol child join symbol parent on parent.id = child.parent_id "
+            "where parent.file_id != child.file_id"
+        ).fetchone()[0]
+    assert statuses["app/broken.py"] == "partial"
+    assert statuses["app/main.py"] == "parsed"
+    assert statuses["pyproject.toml"] == "parsed"
+    assert kinds == {"file", "package", "stdlib", "unresolved"}
+    assert (wrong_lines, orphans) == (0, 0)
+
+
+async def test_a_file_that_crashes_analysis_does_not_stop_indexing(
+    system: System, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def crash(path: str, content: str) -> None:
+        raise RuntimeError(content)
+
+    monkeypatch.setattr("app.analysis.repository.parse_source", crash)
+    created = await system.service.create_github(URL, None)
+
+    await system.run_next()
+
+    found = await system.state(created.repository.id)
+    assert found.state == "ready"
+    assert found.current_version is not None
+    assert found.current_version.summary.parse_problems == 1
+
+
+async def test_a_new_version_replaces_the_analysis(system: System) -> None:
+    system.github.archive = zip_bytes([("a.py", b"def first(): pass\n")])
+    created = await system.service.create_github(URL, None)
+    await system.run_next()
+    system.github.archive = zip_bytes([("b.py", b"def second(): pass\n")])
+    await system.service.reindex_github(created.repository.id)
+
+    await system.run_next()
+
+    with system.database.connect() as connection:
+        names = {row[0] for row in connection.execute("select name from symbol")}
+    assert names == {"b", "second"}
+
+
+async def test_deleting_removes_the_analysis(system: System) -> None:
+    system.github.archive = zip_bytes(
+        [(path, text.encode()) for path, text in fastapi_app.FILES.items()]
+    )
+    created = await system.service.create_github(URL, None)
+    await system.run_next()
+
+    await system.service.delete(created.repository.id)
+
+    for table in ("symbol", "endpoint", "dependency", "import_edge", "file"):
+        assert system.count(table) == 0

@@ -61,6 +61,7 @@ describe('progress', () => {
     expect(step('Unpacking')).toHaveTextContent('Done')
     expect(step('Finding files')).toHaveTextContent('In progress')
     expect(step('Finding files')).toHaveAttribute('aria-current', 'step')
+    expect(step('Reading code')).toHaveTextContent('Waiting')
     expect(step('Finishing')).toHaveTextContent('Waiting')
     expect(screen.getByText('120 of 2,000 files')).toBeVisible()
   })
@@ -183,6 +184,36 @@ describe('summary', () => {
     expect(summary).toHaveTextContent('can miss secrets')
     expect(summary).toHaveTextContent('abcdef1')
     expect(within(summary).getByRole('listitem', { name: 'python' })).toHaveTextContent('30')
+  })
+
+  it('shows what was found in the code', async () => {
+    const analysed = repository({
+      state: 'ready',
+      current: {
+        files_indexed: 9,
+        symbols: 1204,
+        endpoints: 1,
+        dependencies: 14,
+        parse_problems: 2,
+      },
+    })
+    open({ repositories: [analysed] })
+
+    const summary = await screen.findByRole('region', { name: 'Summary' })
+
+    expect(summary).toHaveTextContent('1,204 symbols')
+    expect(summary).toHaveTextContent('1 endpoint')
+    expect(summary).toHaveTextContent('14 dependencies')
+    expect(summary).toHaveTextContent('2 files could not be fully read')
+  })
+
+  it('says nothing about reading problems when there are none', async () => {
+    open({ repositories: [ready] })
+
+    const summary = await screen.findByRole('region', { name: 'Summary' })
+
+    expect(summary).not.toHaveTextContent('could not be fully read')
+    expect(summary).toHaveTextContent('0 dependencies')
   })
 
   const skipped = [

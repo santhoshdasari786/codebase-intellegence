@@ -11,9 +11,10 @@ files and lines. When the code does not support an answer, it says so. Python,
 TypeScript and JavaScript are parsed in depth. It runs locally for one user.
 
 So far you can add a public GitHub repository or a ZIP file and watch it being
-indexed: it is unpacked safely, unwanted files are left out, secrets are removed and
-a summary shows languages and skipped files. You can retry a failed run and delete a
-repository. Code analysis, search and questions are not built yet.
+indexed: it is unpacked safely, unwanted files are left out, secrets are removed,
+symbols, endpoints, dependencies and imports are extracted, and a summary shows what
+was found. You can retry a failed run and delete a repository. Search, questions and
+the screens for browsing what was found are not built yet.
 
 ## Status
 
@@ -24,9 +25,9 @@ repository. Code analysis, search and questions are not built yet.
 | [Specification](specs/001-codebase-intelligence-assistant/spec.md) | Approved by me on 2026-12-01, including checklist rules; later fixes were my choices |
 | [Plan](specs/001-codebase-intelligence-assistant/plan.md) and [decision records](docs/decisions/index.md) | Approved by me on 2026-12-01 |
 | [Requirements checklist](specs/001-codebase-intelligence-assistant/checklists/requirements-quality.md) | 75 of 75 ticked after I answered the open questions |
-| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 3 of 9 done (T001-T071 and T103) |
+| [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 4 of 9 done (T001-T087 and T103) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
-| Build and verify | Phases 1 to 3 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
+| Build and verify | Phases 1 to 4 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
 
 ## Setup
 
@@ -143,8 +144,11 @@ From the specification and the plan.
   to what the model sees.
 - Not checked yet: a model refusal, the API key route, and subscription calls from
   inside the container.
-- Indexing stores files only for now. Repositories added before search is built must
-  be re-indexed later.
+- Repositories added before search is built, or before analysis, must be re-indexed
+  later.
+- Route prefixes held in constants or settings are not worked out; those routes are
+  marked unresolved.
+- Packages installed only through another package show as unresolved imports.
 - Secret removal also replaces some harmless sample values.
 - GitHub allows 60 anonymous requests an hour and each added repository uses four.
 - Layouts have not been checked at 375 pixels; the narrowest check was 508.
@@ -191,6 +195,8 @@ Newest entry first under each heading.
 
 ### Spec-driven SDLC
 
+- 2026-12-01: I ran Phase 4. I reviewed it, including the change from query files to
+  a tree walk and the unresolved constant prefixes, and accepted it.
 - 2026-12-01: I ran Phase 3. Asked how, I chose to build the re-index routes early so
   a failed run can be retried, and to show a repository as ready with its files before
   analysis and search exist. I reviewed Phase 3 and accepted it.
@@ -290,6 +296,9 @@ Newest entry first under each heading.
 
 ### Backend
 
+- 2026-12-01: Phase 4 built: symbols, endpoints, dependencies and imports. Timing
+  tests showed that parser queries and a few lookups became very slow on broken or
+  very large files, so they were replaced before release.
 - 2026-12-01: Phase 3 backend built: GitHub download, safe extraction, filtering,
   secret removal, one job at a time with recovery, and re-index.
 - 2026-12-01: Phase 2 backend built: GitHub link and ZIP checks, repository storage,
@@ -304,6 +313,8 @@ Newest entry first under each heading.
 
 ### Frontend
 
+- 2026-12-01: The overview shows the reading-code stage, the counts found and files
+  that could not be fully read.
 - 2026-12-01: Overview screen built: stages, failure with retry, summary and skipped
   files. Looking at it in the browser showed raw reason codes in the failure message and
   a misaligned filter. Both are fixed.
@@ -320,6 +331,9 @@ Newest entry first under each heading.
 
 ### Testing
 
+- 2026-12-01: 622 backend and 64 frontend tests pass. Every endpoint and dependency
+  of the fixture applications is found. On this project's own code all 13 routes were
+  found.
 - 2026-12-01: 543 backend and 62 frontend tests pass. In the container all 14 unsafe
   archives were rejected, a public repository was indexed in about 3 seconds, and no
   planted fake secret reached the database or logs.
@@ -342,6 +356,8 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-01: Updated decision 0005 and added notes for the explorer, endpoint and
+  dependency stories.
 - 2026-12-01: Updated the story notes, ingestion rules, running and security pages for
   Phase 3.
 - 2026-12-01: Added implementation and testing notes for adding repositories and for

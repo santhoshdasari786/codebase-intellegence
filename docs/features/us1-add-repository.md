@@ -1,9 +1,8 @@
 # US1: add a repository and see it indexed
 
 **State on 2026-12-01: in progress.** A repository is fetched, unpacked, filtered,
-stripped of secrets, stored and shown as ready. Code analysis and search data are not
-built (phases 4 and 5), so symbols, endpoints and dependencies are zero, and
-repositories added now must be re-indexed after those phases.
+stripped of secrets, analysed, stored and shown as ready. Search data is not built
+(phase 5), so repositories added now must be re-indexed after it.
 
 ## Built
 

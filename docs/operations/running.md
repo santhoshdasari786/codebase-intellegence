@@ -1,7 +1,7 @@
 # Running locally
 
-Repositories can be added by GitHub link or ZIP, are fetched, filtered and stored, and can
-be deleted. Code analysis, search and questions come in later phases.
+Repositories can be added by GitHub link or ZIP, are fetched, filtered, analysed and
+stored, and can be deleted. Search and questions come in later phases.
 
 ## Requirements
 

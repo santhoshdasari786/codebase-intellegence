@@ -140,6 +140,15 @@ Named assignments are ignored when the value is a placeholder: it contains `exam
   a declared package (with a small table for names that differ, such as `yaml` and
   `PyYAML`); otherwise unresolved.
 
+Details of what is read:
+
+- A file with a syntax error is `partial` when something was found and `not_parsed`
+  otherwise. Languages without a parser are `not_parsed`.
+- A manifest that cannot be read is marked `not_parsed` and counted with the parse
+  problems. In a requirements file an unreadable line is skipped and the rest is kept.
+  Files whose name contains `dev` or `test` count as development dependencies.
+- Manifest line numbers are found by searching the text and can be missing.
+
 ## Chunking
 
 | Content | Rule |

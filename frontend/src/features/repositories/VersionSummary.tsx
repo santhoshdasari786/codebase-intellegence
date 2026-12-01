@@ -32,6 +32,20 @@ export function VersionSummary({ version }: { version: Version }) {
       <p className="mt-2 text-xs text-muted">
         Secrets are removed using pattern rules, which can miss secrets.
       </p>
+      <h3 className="mt-5 text-sm font-semibold">Found in the code</h3>
+      <p className="mt-1 text-sm">
+        {[
+          plural(version.symbols, 'symbol'),
+          plural(version.endpoints, 'endpoint'),
+          plural(version.dependencies, 'dependency', 'dependencies'),
+        ].join(' · ')}
+      </p>
+      {version.parse_problems > 0 && (
+        <p className="mt-1 text-sm text-warning">
+          {plural(version.parse_problems, 'file')} could not be fully read. Their text is still
+          stored.
+        </p>
+      )}
       <h3 className="mt-5 text-sm font-semibold">Languages</h3>
       <ul className="mt-2 flex flex-wrap gap-2">
         {languageList(version.languages).map(([language, count]) => (

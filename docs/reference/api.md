@@ -112,7 +112,7 @@ class VersionSummary(BaseModel):
     endpoints: int
     dependencies: int
     redactions: int
-    parse_problems: int              # files partly or not parsed in a supported language
+    parse_problems: int              # files partly or not parsed, and unreadable manifests
     suggested_questions: list[str]   # at most 4, built by fixed rules
 
 class Repository(BaseModel):

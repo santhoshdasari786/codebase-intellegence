@@ -9,6 +9,6 @@ export function formatDateTime(value: string): string {
   return dateTime.format(new Date(value))
 }
 
-export function plural(count: number, word: string): string {
-  return `${count.toLocaleString()} ${word}${count === 1 ? '' : 's'}`
+export function plural(count: number, word: string, many = `${word}s`): string {
+  return `${count.toLocaleString()} ${count === 1 ? word : many}`
 }

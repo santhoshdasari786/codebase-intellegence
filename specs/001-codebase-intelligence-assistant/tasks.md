@@ -167,30 +167,33 @@ exist. T091 stays open for its search checks; its switching and failure cases ar
 
 ### Tests first
 
-- [ ] T072 [P] [US3] Create Python, FastAPI, Flask, Express TypeScript and mixed fixtures with expected results in `backend/tests/fixtures/code/` (AC-06, AC-07, SC-011)
-- [ ] T073 [P] [US3] Write Python symbol and parse status tests, including decorators, nesting and broken files, in `backend/tests/analysis/test_python.py` (AC-06). Use the symbol kinds and line rules in spec FR-014
-- [ ] T074 [P] [US3] Write TypeScript, TSX and JavaScript symbol tests, including arrow functions and broken files, in `backend/tests/analysis/test_typescript.py` (AC-06). Use the symbol kinds and line rules in spec FR-014
-- [ ] T075 [P] [US4] Write endpoint tests for prefixes, mounts, multiple methods, anonymous handlers and unresolved paths in `backend/tests/analysis/test_endpoints.py` (AC-07). Cover one row per method and joined literal prefixes (FR-017)
-- [ ] T076 [P] [US5] Write manifest tests for every supported section and invalid or duplicate entries in `backend/tests/analysis/test_manifests.py` (AC-07). An invalid manifest never fails indexing (FR-018)
-- [ ] T077 [P] [US5] Write import resolution tests for file, package, standard library and unresolved in `backend/tests/analysis/test_imports.py` (AC-07)
+- [X] T072 [P] [US3] Create Python, FastAPI, Flask, Express TypeScript and mixed fixtures with expected results in `backend/tests/fixtures/code/` (AC-06, AC-07, SC-011)
+- [X] T073 [P] [US3] Write Python symbol and parse status tests, including decorators, nesting and broken files, in `backend/tests/analysis/test_python.py` (AC-06). Use the symbol kinds and line rules in spec FR-014
+- [X] T074 [P] [US3] Write TypeScript, TSX and JavaScript symbol tests, including arrow functions and broken files, in `backend/tests/analysis/test_typescript.py` (AC-06). Use the symbol kinds and line rules in spec FR-014
+- [X] T075 [P] [US4] Write endpoint tests for prefixes, mounts, multiple methods, anonymous handlers and unresolved paths in `backend/tests/analysis/test_endpoints.py` (AC-07). Cover one row per method and joined literal prefixes (FR-017)
+- [X] T076 [P] [US5] Write manifest tests for every supported section and invalid or duplicate entries in `backend/tests/analysis/test_manifests.py` (AC-07). An invalid manifest never fails indexing (FR-018)
+- [X] T077 [P] [US5] Write import resolution tests for file, package, standard library and unresolved in `backend/tests/analysis/test_imports.py` (AC-07)
 
 ### Implementation
 
-- [ ] T078 [US3] Define `ParsedFile` models, the `LanguageParser` interface and tree-sitter loading in `backend/src/app/analysis/parsers/base.py` (FR-014)
-- [ ] T079 [P] [US3] Implement Python symbols and imports in `backend/src/app/analysis/parsers/python.py` and `python.scm`
-- [ ] T080 [P] [US3] Implement TypeScript, TSX and JavaScript symbols and imports in `backend/src/app/analysis/parsers/typescript.py` and `typescript.scm`
-- [ ] T081 [US3] Create migration `backend/src/app/storage/migrations/003_analysis.sql` and storage in `backend/src/app/storage/analysis.py` for data-model.md `symbol.kind`, `symbol.parent_id`, `symbol.signature`, `symbol.line_start`, `symbol.line_end`, `endpoint.framework`, `endpoint.resolved`, `endpoint.handler`, `dependency.ecosystem`, `dependency.constraint`, `dependency.scope`, `dependency.line_start`, `dependency.line_end`, `import_edge.line_end`, `import_edge.target_file_id`, `import_edge.dependency_id`, `import_edge.resolution`
-- [ ] T082 [P] [US4] Implement FastAPI and Flask extraction in `backend/src/app/analysis/endpoints/python.py` (FR-017)
-- [ ] T083 [P] [US4] Implement Express extraction in `backend/src/app/analysis/endpoints/express.py` (FR-017)
-- [ ] T084 [P] [US5] Implement manifest reading with line numbers in `backend/src/app/analysis/dependencies/manifests.py` (FR-018)
-- [ ] T085 [US5] Implement import resolution in `backend/src/app/analysis/dependencies/imports.py` (FR-019)
-- [ ] T086 [US1] Add the analysing stage to `backend/src/app/ingestion/runner.py`, continuing past parse failures (FR-016, ES-008)
+- [X] T078 [US3] Define `ParsedFile` models, the `LanguageParser` interface and tree-sitter loading in `backend/src/app/analysis/parsers/base.py` (FR-014)
+- [X] T079 [P] [US3] Implement Python symbols and imports in `backend/src/app/analysis/parsers/python.py` and `python.scm`
+- [X] T080 [P] [US3] Implement TypeScript, TSX and JavaScript symbols and imports in `backend/src/app/analysis/parsers/typescript.py` and `typescript.scm`
+- [X] T081 [US3] Create migration `backend/src/app/storage/migrations/003_analysis.sql` and storage in `backend/src/app/storage/analysis.py` for data-model.md `symbol.kind`, `symbol.parent_id`, `symbol.signature`, `symbol.line_start`, `symbol.line_end`, `endpoint.framework`, `endpoint.resolved`, `endpoint.handler`, `dependency.ecosystem`, `dependency.constraint`, `dependency.scope`, `dependency.line_start`, `dependency.line_end`, `import_edge.line_end`, `import_edge.target_file_id`, `import_edge.dependency_id`, `import_edge.resolution`
+- [X] T082 [P] [US4] Implement FastAPI and Flask extraction in `backend/src/app/analysis/endpoints/python.py` (FR-017)
+- [X] T083 [P] [US4] Implement Express extraction in `backend/src/app/analysis/endpoints/express.py` (FR-017)
+- [X] T084 [P] [US5] Implement manifest reading with line numbers in `backend/src/app/analysis/dependencies/manifests.py` (FR-018)
+- [X] T085 [US5] Implement import resolution in `backend/src/app/analysis/dependencies/imports.py` (FR-019)
+- [X] T086 [US1] Add the analysing stage to `backend/src/app/ingestion/runner.py`, continuing past parse failures (FR-016, ES-008)
 
 ### Validation
 
-- [ ] T087 Run all checks, compare fixture results with the 90% endpoint and 95% dependency targets, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-06, AC-07, SC-011)
+- [X] T087 Run all checks, compare fixture results with the 90% endpoint and 95% dependency targets, and run the `speckit-docs-update` skill on `README.md` and `docs/features/` (AC-06, AC-07, SC-011)
 
 **Checkpoint**: analysis results are stored in the staging version.
+
+T079 and T080 were built without `.scm` query files: a single tree walk replaced the
+queries, for the reason recorded in decision 0005.
 
 ---
 

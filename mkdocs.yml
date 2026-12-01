@@ -39,6 +39,9 @@ nav:
   - Features:
       - Notes by story: features/index.md
       - US1 Add a repository: features/us1-add-repository.md
+      - US3 Explore files: features/us3-explore.md
+      - US4 API explorer: features/us4-endpoints.md
+      - US5 Dependencies: features/us5-dependencies.md
       - US7 Re-index and delete: features/us7-lifecycle.md
   - Operations:
       - Running locally: operations/running.md

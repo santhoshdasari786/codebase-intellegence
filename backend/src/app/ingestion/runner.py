@@ -1,4 +1,4 @@
-"""Run one indexing job through its stages. Code analysis and search data come later."""
+"""Run one indexing job through its stages. Search data comes later."""
 
 import asyncio
 import hashlib
@@ -13,6 +13,7 @@ from pathlib import Path
 
 import structlog
 
+from app.analysis.repository import RepositoryAnalysis, analyse_files
 from app.core.errors import AppError, ErrorCode
 from app.core.logging import get_logger
 from app.core.settings import Settings
@@ -31,6 +32,7 @@ from app.sources.archive import Extraction, extract_archive
 from app.sources.archive_check import ArchiveLimits
 from app.sources.github import RepositoryHost
 from app.sources.github_url import parse_github_url
+from app.storage import analysis as analysis_storage
 from app.storage import files as file_storage
 from app.storage import jobs as job_storage
 from app.storage import repositories as storage
@@ -38,6 +40,7 @@ from app.storage.database import Database
 
 EMBEDDING_DIMENSIONS = 1024
 _BATCH_FILES = 100
+_PROGRESS_EVERY = 25
 _HASH_CHUNK = 1024 * 1024
 
 
@@ -74,6 +77,7 @@ class IngestionRunner:
                 extraction = await self.extract(job, archive, stop)
                 version = await self._create_version(job, revision)
                 summary = await self.discover_files(job, version, extraction, stop)
+                summary = await self.analyse(job, version, summary, stop)
                 await self.publish(job, version, summary, stop)
                 status = "succeeded"
             except JobStopped as stopped:
@@ -193,6 +197,44 @@ class IngestionRunner:
                 skipped=dict(skipped),
                 redactions=redactions,
             )
+
+    async def analyse(
+        self, job: JobRecord, version: int, summary: VersionSummaryData, stop: StopSignal
+    ) -> VersionSummaryData:
+        """Symbols, endpoints, dependencies and imports. A file that fails is passed over."""
+
+        async with self._stage(job, "analysing", stop):
+            analysis = await asyncio.to_thread(self._analyse_version, job, version, stop)
+            stop.check()
+            await self._database.write(
+                lambda connection: analysis_storage.save_analysis(connection, version, analysis)
+            )
+            return summary.model_copy(
+                update={
+                    "symbols": sum(len(found) for found in analysis.symbols.values()),
+                    "endpoints": len(analysis.endpoints),
+                    "dependencies": len(analysis.dependencies),
+                    "parse_problems": analysis.parse_problems,
+                }
+            )
+
+    def _analyse_version(
+        self, job: JobRecord, version: int, stop: StopSignal
+    ) -> RepositoryAnalysis:
+        """Runs on a worker thread, with its own connections."""
+
+        with self._database.connect() as connection:
+            total = analysis_storage.count_indexed(connection, version)
+
+        def progress(done: int) -> None:
+            stop.check()
+            if done % _PROGRESS_EVERY == 0 or done == total:
+                with self._database.transaction() as writer:
+                    job_storage.set_progress(writer, job.id, done, total)
+
+        with self._database.connect() as connection:
+            files = analysis_storage.source_files(connection, version)
+            return analyse_files(files, progress)
 
     async def publish(
         self, job: JobRecord, version: int, summary: VersionSummaryData, stop: StopSignal
