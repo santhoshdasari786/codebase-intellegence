@@ -3,6 +3,14 @@
 A full-stack conversational AI assistant, built for the brief in
 [assignment.md](assignment.md).
 
+## Contents
+
+[Summary](#summary) · [How it works](#how-it-works) · [Setup](#setup) ·
+[Using the app](#using-the-app) · [Folder structure](#folder-structure) ·
+[Settings](#settings) · [Troubleshooting](#troubleshooting) · [Status](#status) ·
+[Ways of working](#ways-of-working) · [Limits](#limits-and-deferred-work) ·
+[Submission write-up](#submission-write-up) · [Screenshots](#screenshots) · [Notes](#notes)
+
 ## Summary
 
 A Codebase Intelligence Assistant (option 2 of the brief). You add a public GitHub
@@ -18,6 +26,231 @@ beside the chat. You can see how each answer was found, browse files, endpoints 
 dependencies, keep and rename conversations, re-index and delete. Quality checks are
 mostly done (two tasks open) and the final write-up is in progress.
 
+## How it works
+
+The idea is called retrieval-augmented generation (RAG). A language model does not know
+your code, and pasting a whole repository into it does not scale. So the app first
+builds a searchable index of the code. For each question it finds the few pieces of code
+that matter and gives only those to the model. The model must cite them, and the app
+checks the citations before you trust them.
+
+```mermaid
+flowchart LR
+  A[Add repository<br/>GitHub link or ZIP] --> B[Index<br/>filter, remove secrets,<br/>parse, split, embed]
+  B --> C[(SQLite<br/>files, symbols,<br/>keyword and vector index)]
+  Q[Your question] --> D[Search<br/>keyword + meaning,<br/>then rerank]
+  C --> D
+  D --> E{Enough<br/>evidence?}
+  E -- no --> F[Say so and<br/>list closest files]
+  E -- yes --> G[Claude writes the answer<br/>with source markers]
+  G --> H[Check every citation<br/>against the files]
+  H --> I[Answer with citations<br/>and a trace]
+```
+
+The terms used in this file and in the app:
+
+| Term | Meaning |
+| --- | --- |
+| Index | The stored, searchable copy of a repository: files, symbols, endpoints, dependencies and code pieces. |
+| Piece (chunk) | A part of a file, cut at function or class boundaries where possible, so each piece makes sense alone. |
+| Embedding | A list of numbers that represents the meaning of a piece. Similar code gets similar numbers. Voyage (`voyage-code-4`) makes them. |
+| Hybrid search | Keyword search (exact names) and vector search (meaning) run together, then merged. Each catches what the other misses. |
+| Rerank | A second model (`rerank-3`) reorders the merged results by how well they answer the question. Its score also decides whether there is enough evidence. |
+| Citation | A marker such as `[S2 L10-24]`: source 2, lines 10 to 24. The app removes the marker from the text and shows a chip you can open. |
+| Citation check | Code, not the model, confirms each cited file and line range exists in the evidence. Claims with no citation are flagged "Not supported by a source". |
+| Not enough evidence | If the best search score is below the cut-off (0.45), the app does not ask the model to guess. It declines and lists the closest files. |
+| Trace | "How this was found": what was searched for, which files were considered, timings, tokens and an estimated cost. |
+
+The answer models are Claude (Opus 5.5 by default, through your Claude subscription or
+an API key). Search uses Voyage. Everything else runs in one FastAPI process with SQLite,
+so there is nothing else to install or host. The reasons for each choice are in the
+[decision records](docs/decisions/index.md); the design is in
+[architecture](docs/architecture/overview.md) and
+[retrieval and answers](docs/architecture/retrieval-and-answers.md).
+
+## Setup
+
+### What you need
+
+| Need | Why | Check |
+| --- | --- | --- |
+| Docker with Compose | The easiest way to run everything (`docker-compose` also works) | `docker compose version` |
+| A Voyage API key | Builds the search index and reranks results. Create a model API key in MongoDB Atlas | |
+| Claude access | Writes the answers. Either a Claude subscription token or an Anthropic API key | `claude --version` |
+| [uv](https://docs.astral.sh/uv/) and Node 24 | Only if you run without containers | `uv --version`, `node --version` |
+
+Indexing sends redacted code to Voyage and questions send evidence to Claude, so check
+both services' data settings before adding code you care about.
+
+### Run it with containers (recommended)
+
+1. Copy the settings file:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+2. Open `.env` and set `VOYAGE_APIKEY`. Then choose how Claude is reached:
+   - **Subscription (default):** run `claude setup-token` and paste the token after
+     `CLAUDE_CODE_OAUTH_TOKEN=`. For my own local use only.
+   - **API key:** set `LLM_PROVIDER=api` and `ANTHROPIC_API_KEY=your key`.
+3. Build and start:
+
+   ```bash
+   docker compose up --build
+   ```
+
+4. Open <http://localhost:8000>. If port 8000 is taken, start with
+   `APP_PORT=8100 docker compose up --build` and open that port instead.
+5. Check that it is healthy: <http://localhost:8000/api/v1/health> should show
+   `{"status":"ok"}`. Data is kept in a Docker volume, so it survives restarts.
+
+A build from a clean copy with no cache took about 3 minutes on my machine; I have not
+tried a second machine.
+
+### Run it without containers
+
+Use two terminals, with the same `.env` in place.
+
+```bash
+# Terminal 1: backend (http://localhost:8000)
+cd backend && uv sync && uv run fastapi dev src/app/main.py
+
+# Terminal 2: web app with live reload (http://localhost:5173)
+cd frontend && npm install && npm run dev
+```
+
+For live reload inside containers, use `docker compose -f compose.dev.yaml up --build`
+and open <http://localhost:5173>.
+
+### Run the checks
+
+```bash
+cd backend  && uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
+cd frontend && npm run lint && npm run typecheck && npm test -- --run && npm run build
+uvx --with mkdocs-material mkdocs build --strict       # from the repository root
+```
+
+Unit tests make no network calls. The answer-quality runs
+(`uv run python -m evals.run retrieval`) use the real services and cost a little; see
+[evaluation](docs/quality/evaluation.md). Every command, including single tests and the
+dependency scans, is in [AGENTS.md](AGENTS.md). Backup, restore and container details
+are in [running locally](docs/operations/running.md).
+
+### Read the docs site
+
+```bash
+uvx --with mkdocs-material mkdocs serve                # http://127.0.0.1:8000
+```
+
+If the app is using port 8000, add `-a 127.0.0.1:8001`.
+
+## Using the app
+
+1. **Add a repository.** On the home page, paste a public GitHub link (for example
+   `https://github.com/owner/repository`, with an optional branch or tag) or switch to
+   the ZIP tab and upload an archive. Use a ZIP for private code.
+2. **Wait for indexing.** The card shows the stage it is in. A small repository takes
+   seconds; 500 files took about 2.5 minutes, mostly waiting for Voyage. If it fails, the
+   message says why and offers a retry.
+3. **Look around.** The **Overview** tab shows what was found and what was skipped.
+   **Files** shows the tree, highlighted source and symbols. **Endpoints** and
+   **Dependencies** list what the code declares, with a link to the line.
+4. **Ask in Chat.** Pick a suggested question or type your own. Enter sends,
+   Shift+Enter adds a line. You can narrow the search by language, folder or file kind
+   under "Search filters". Follow-up questions use the earlier ones.
+5. **Check the answer.** It streams in marked "Unverified", then the citations are
+   checked and it becomes "Checked against sources", "Partly supported" or "Not enough evidence".
+   Click a citation chip to open the cited lines beside the chat. Yellow "Not supported
+   by a source" tags mark claims without a citation.
+6. **See how it was found.** "How this was found" under an answer shows what was
+   searched for, the files considered and their scores, timings, tokens and an estimated
+   cost. With a Claude subscription the cost is an estimate, not a charge.
+7. **Keep or clean up.** Conversations are saved and can be renamed or deleted.
+   Re-index after the code changes, and delete a repository when you are done. Delete
+   overwrites the stored code.
+
+Try these on a repository that uses FastAPI: "What does the GET /health/live endpoint
+do?", "How does the class IngestionService work?", or something the code does not
+contain, such as "How does this project handle Stripe payments?", to see it decline.
+A shot-by-shot walk-through for the demo video is in the
+[demo script](docs/quality/demo-script.md).
+
+## Folder structure
+
+```text
+.
+├── README.md, AGENTS.md, CLAUDE.md   This file, and the one rulebook every coding agent follows
+├── assignment.md                     The brief
+├── compose.yaml, compose.dev.yaml    Run it: production-style and live-reload
+├── Dockerfile                        One image: builds the web app, serves it from FastAPI
+├── mkdocs.yml                        Docs site configuration
+├── backend/
+│   ├── pyproject.toml, uv.lock       Dependencies and tool settings (uv, Ruff, Pyright, pytest)
+│   ├── src/app/
+│   │   ├── main.py, factory.py       App entry point and wiring
+│   │   ├── api/                      Thin routes and request/response models
+│   │   ├── repositories/, sources/   Adding, listing, deleting; GitHub and ZIP intake
+│   │   ├── ingestion/, jobs/         Safe unpacking, filtering, secret removal; the background worker
+│   │   ├── analysis/                 Parsing: symbols, endpoints, dependencies, imports
+│   │   ├── retrieval/                Pieces, embeddings, keyword and vector search, rerank
+│   │   ├── answering/                Prompts, evidence, citation markers and checks
+│   │   ├── conversations/            Saved chats, traces and cost estimates
+│   │   ├── explorer/                 Read APIs behind the Files, Endpoints and Dependencies tabs
+│   │   ├── providers/                Claude, Voyage and GitHub clients behind interfaces
+│   │   ├── storage/                  SQLite, migrations, queries
+│   │   └── core/, system/            Settings, logging, errors, shutdown; health routes
+│   ├── tests/                        Unit tests, mirroring src/app
+│   └── evals/                        Answer-quality runs, question sets and kept reports
+├── frontend/
+│   ├── src/api/, components/         Typed API client; shared pieces such as code view and markdown
+│   ├── src/features/                 One folder per screen: repositories, chat, explorer, endpoints, dependencies
+│   ├── src/app/, lib/                Layout, routes, helpers
+│   └── tests/                        Vitest and React Testing Library
+├── docs/                             All technical docs (MkDocs): architecture, decisions, reference, quality, operations, features
+├── specs/001-codebase-intelligence-assistant/   Spec Kit: spec, plan, tasks, checklists
+└── .specify/                         Spec Kit templates and the constitution
+```
+
+Source and tests live in separate folders. The data (SQLite file) is written to
+`DATA_DIR`, which is a volume in containers and `backend/data` otherwise.
+
+## Settings
+
+Everything comes from environment variables, usually through `.env`. The ones you are
+likely to touch:
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| `VOYAGE_APIKEY` | none, required | Search index and reranking |
+| `LLM_PROVIDER` | `subscription` | `subscription` uses `CLAUDE_CODE_OAUTH_TOKEN`; `api` uses `ANTHROPIC_API_KEY` |
+| `LLM_MODEL` | `claude-opus-5-5` | The answering model; Sonnet and Haiku 5.5 also work and cost less |
+| `EVIDENCE_MIN_SCORE` | `0.45` | Below this best score the app declines to answer; `0` turns it off |
+| `DATA_DIR` | `./data` | Where the database lives |
+| `APP_PORT`, `WEB_PORT` | `8000`, `5173` | Ports on your machine for the compose files |
+| `MAX_INDEXABLE_FILES` | `2000` | Larger repositories are refused with a clear message |
+| `LOG_LEVEL` | `INFO` | Logs are JSON, with a trace id you can follow from question to answer |
+
+The full list, with limits and timeouts, is in [.env.example](.env.example) and
+[configuration](docs/reference/configuration.md). The HTTP API is in the
+[API reference](docs/reference/api.md).
+
+## Troubleshooting
+
+| What you see | What to do |
+| --- | --- |
+| "Port is already allocated" | Set `APP_PORT` (or `WEB_PORT`) to a free port and start again |
+| Indexing fails straight away with a key message | `VOYAGE_APIKEY` is missing or wrong in `.env`. Fix it and restart the container |
+| Answers fail or say the service is unavailable | Check the Claude token or `ANTHROPIC_API_KEY`. A subscription can also hit its usage limit; wait for it to reset |
+| GitHub says too many requests | GitHub allows 60 anonymous requests an hour and each added repository uses four. Wait, or upload a ZIP |
+| A repository added by an older build gives no answers | It must be re-indexed to be searchable |
+| A size or file-count refusal | The limits protect your machine. Raise them in `.env` (see Settings) or upload a smaller ZIP |
+| The page is blank after a code change | Rebuild with `docker compose up --build`, or use `compose.dev.yaml` for live reload |
+| Start again from nothing | `docker compose down -v` removes the containers and the stored data |
+
+Logs: `docker compose logs -f`. More in [running locally](docs/operations/running.md)
+and [observability](docs/operations/observability.md).
+
 ## Status
 
 | Step | State |
@@ -30,34 +263,6 @@ mostly done (two tasks open) and the final write-up is in progress.
 | [Tasks](specs/001-codebase-intelligence-assistant/tasks.md) | Phases 1 to 7 of 9 done (T001-T159); phases 8 and 9 are done apart from my tasks: T163 (judging answers), T180 (my write-up), T183 (video) and T185 (final review) |
 | Analyze | Run twice, findings addressed; approved by me on 2026-12-01; I also approved the later answering service change |
 | Build and verify | Phases 1 to 7 built and checked, accepted by me on 2026-12-01; `converge` not run yet |
-
-## Setup
-
-You need [uv](https://docs.astral.sh/uv/), Node 24 and Docker with Compose. Copy
-`.env.example` to `.env` and add a Voyage model API key and a Claude subscription token
-(or an Anthropic API key).
-
-```bash
-docker compose up --build                         # http://localhost:8000
-```
-
-Without containers, in two terminals:
-
-```bash
-cd backend && uv sync && uv run fastapi dev src/app/main.py
-cd frontend && npm install && npm run dev         # http://localhost:5173
-```
-
-Checks and tests: `cd backend && uv run pytest`, `cd frontend && npm test -- --run`
-(all commands are in [AGENTS.md](AGENTS.md)). Backup, restore and the container details are
-in [running locally](docs/operations/running.md). A build from a clean copy with no cache took
-about 3 minutes on my machine; I have not tried a second machine.
-
-Docs: `uvx --with mkdocs-material mkdocs serve`.
-
-Other ports, checks and details are in [running locally](docs/operations/running.md) and
-[AGENTS.md](AGENTS.md). The choices behind the stack are in the
-[decision records](docs/decisions/index.md).
 
 ## Ways of working
 
@@ -460,6 +665,10 @@ Newest entry first under each heading.
 
 ### Documentation
 
+- 2026-12-02: Rewrote the top of this README: a plain explanation of how it works and the
+  terms used, step-by-step setup, using the app, a folder map, settings and troubleshooting.
+  Facts were checked against the code and the compose files; the steps were not run from a
+  second machine.
 - 2026-12-02: Checked the architecture, API and decision pages against the code and the
   generated OpenAPI document, added measured results to four decision records, a page of
   facts and open questions on productionising, backup and restore commands, and nine

@@ -36,6 +36,7 @@ nav:
   - Quality:
       - Testing: quality/testing.md
       - Evaluation: quality/evaluation.md
+      - Demo video script: quality/demo-script.md
   - Features:
       - Notes by story: features/index.md
       - US1 Add a repository: features/us1-add-repository.md
